@@ -287,14 +287,14 @@ dependencies = [
 
 [[package]]
 name = "gear-aces"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "rayon",
 ]
 
 [[package]]
 name = "gear-ocio"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "bytemuck",
@@ -306,6 +306,7 @@ dependencies = [
  "regex",
  "roxmltree",
  "saphyr",
+ "saphyr-parser",
  "wgpu",
 ]
 
@@ -680,9 +681,9 @@ checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
 name = "opencolorio-rs"
-version = "1.0.0+ocio.2.5.2"
+version = "1.1.0+ocio.2.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "951c78f06db3525d0eff37b92b8c35d08438b7ecaa9b9d955bf5a24c669e3071"
+checksum = "81e502a74702cce563a4c87317b64e04808c88cf1a7738b09836e85aad530bb1"
 dependencies = [
  "flate2",
  "opencolorio-rs-formats",
@@ -692,27 +693,27 @@ dependencies = [
 
 [[package]]
 name = "opencolorio-rs-formats"
-version = "1.0.0+ocio.2.5.2"
+version = "1.1.0+ocio.2.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d22b7a1682d184d5f647e857ec279bd0da7c3ba6f29fb33ccc6a36b2f7a0e6d5"
+checksum = "c615a94bdd8f9e6808fe4fe87b96a0dcfcba968509c52bc5481edf0f27d419bc"
 dependencies = [
  "opencolorio-rs-ops",
 ]
 
 [[package]]
 name = "opencolorio-rs-gpu"
-version = "1.0.0+ocio.2.5.2"
+version = "1.1.0+ocio.2.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3df4e37f02e2b72c326f65ca93ed03f8748b09fd40471fa2d3061508bcc4e851"
+checksum = "8f9aa64d55c348e7a507dd4263222d063c392dba9613dec8fa2412f838799c27"
 dependencies = [
  "opencolorio-rs-ops",
 ]
 
 [[package]]
 name = "opencolorio-rs-ops"
-version = "1.0.0+ocio.2.5.2"
+version = "1.1.0+ocio.2.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ab794a8d9cd5f2650006ca5c5bb05610f8d3458cc8336770335a94ec57140ac0"
+checksum = "f31ef78ed6fd5e08689414a0d23128f5d466a1e9c4cf4befbf334d89888827d5"
 dependencies = [
  "half",
  "xxhash-rust",
@@ -869,7 +870,7 @@ dependencies = [
 
 [[package]]
 name = "reference"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "bytemuck",

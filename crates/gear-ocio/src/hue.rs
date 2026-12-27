@@ -1,6 +1,6 @@
 //! OCIO's GradingHueCurve op: eight curves over the hue, saturation and luma of a colour.
 //!
-//! Ported from OpenColorIO 2.5 (`ops/gradinghuecurve`, `ops/gradingrgbcurve/GradingBSplineCurve.cpp`),
+//! Ported from OpenColorIO 2.6 (`ops/gradinghuecurve`, `ops/gradingrgbcurve/GradingBSplineCurve.cpp`),
 //! BSD-3-Clause, Copyright Contributors to the OpenColorIO Project.
 
 use crate::curve::*;
@@ -94,14 +94,13 @@ impl HueCurve {
 
     fn block(&self) -> Vec<f32> {
         let fits: [_; 8] = std::array::from_fn(|k| fit_hue(k, &self.curves[k]));
-        pack_fits([self.style == GradingStyle::Linear, self.inverse], &fits)
+        pack_fits([self.bypass_hsy, self.inverse], &fits)
     }
 
     /// The parameter block the shader's `ocio_hue_curve` reads, none when nothing changes: the
-    /// style of the hue, saturation and luma (3: none), then a block of curves.
+    /// grading style, then a block of curves with the HSY bypass and direction flags.
     pub fn pack(&self) -> Option<Vec<f32>> {
         let mode = match self.style {
-            _ if self.bypass_hsy => 3.0,
             GradingStyle::Linear => 0.0,
             GradingStyle::Log => 1.0,
             GradingStyle::Video => 2.0,
@@ -320,8 +319,8 @@ fn log_to_lin(y: f32) -> f32 {
 }
 
 #[inline(always)]
-fn hue_curve(p: &[f32], [h, s, y]: [f32; 3]) -> [f32; 3] {
-    let lin = p[0] != 0.0;
+fn hue_curve(p: &[f32], mode: f32, [h, s, y]: [f32; 3]) -> [f32; 3] {
+    let lin = mode == 0.0;
     let gain = |k, x| max(0.0, eval_curve(p, k, x, 1.0));
     let y = if lin { lin_to_log(y) } else { y };
     let (hue_sat, hue_lum) = (gain(HUE_SAT, h), gain(HUE_LUM, h));
@@ -331,18 +330,19 @@ fn hue_curve(p: &[f32], [h, s, y]: [f32; 3]) -> [f32; 3] {
     let y = eval_curve(p, LUM_LUM, y, y);
     // (less of the hue's gain on greys, which have no hue)
     let hue_lum = 1.0 - (1.0 - hue_lum) * min(s, 1.0);
-    let y = if lin {
-        log_to_lin(y) * hue_lum * sat_lum
-    } else {
+    let y = if lin { log_to_lin(y) } else { y };
+    let y = if mode == 1.0 {
         y + (hue_lum + sat_lum - 2.0) * 0.1
+    } else {
+        y * hue_lum * sat_lum
     };
     let h = h - h.floor();
     [h + eval_curve(p, HUE_FX, h, 0.0), s, y]
 }
 
 #[inline(always)]
-fn hue_curve_rev(p: &[f32], [h, s, y]: [f32; 3]) -> [f32; 3] {
-    let lin = p[0] != 0.0;
+fn hue_curve_rev(p: &[f32], mode: f32, [h, s, y]: [f32; 3]) -> [f32; 3] {
+    let lin = mode == 0.0;
     let gain = |k, x| max(0.0, eval_curve(p, k, x, 1.0));
     let h = hue_before(p, HUE_HUE, hue_before(p, HUE_FX, h));
     let h = h - h.floor();
@@ -350,11 +350,12 @@ fn hue_curve_rev(p: &[f32], [h, s, y]: [f32; 3]) -> [f32; 3] {
     let s = max(0.0, s);
     let sat_lum = gain(SAT_LUM, s);
     let hue_lum = 1.0 - (1.0 - hue_lum) * min(s, 1.0);
-    let y = if lin {
-        lin_to_log(y / max(0.01, hue_lum * sat_lum))
-    } else {
+    let y = if mode == 1.0 {
         y - (hue_lum + sat_lum - 2.0) * 0.1
+    } else {
+        y / max(0.01, hue_lum * sat_lum)
     };
+    let y = if lin { lin_to_log(y) } else { y };
     let y = eval_curve_rev(p, LUM_LUM, y);
     let s = s / max(0.01, gain(LUM_SAT, y) * hue_sat);
     let s = max(0.0, eval_curve_rev(p, SAT_SAT, s));
@@ -365,7 +366,8 @@ fn hue_curve_rev(p: &[f32], [h, s, y]: [f32; 3]) -> [f32; 3] {
 #[inline(always)]
 pub fn eval(p: &[f32], v: [f32; 3]) -> [f32; 3] {
     let (mode, p) = (p[0], &p[1..]);
-    let v = if mode == 3.0 { v } else { rgb_to_hsy(v, mode) };
-    let v = if p[1] != 0.0 { hue_curve_rev(p, v) } else { hue_curve(p, v) };
-    if mode == 3.0 { v } else { hsy_to_rgb(v, mode) }
+    let bypass = p[0] != 0.0;
+    let v = if bypass { v } else { rgb_to_hsy(v, mode) };
+    let v = if p[1] != 0.0 { hue_curve_rev(p, mode, v) } else { hue_curve(p, mode, v) };
+    if bypass { v } else { hsy_to_rgb(v, mode) }
 }

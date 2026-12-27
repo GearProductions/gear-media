@@ -36,6 +36,21 @@ fn refused(rest: &'static str, run: fn(&Config) -> anyhow::Result<Vec<gear_ocio:
 }
 
 #[test]
+fn nested_groups() {
+    use gear_ocio::transform::{Kind, Transform};
+    let c = cfg("");
+    let mut group = Transform::new(Kind::Group(Vec::new()));
+    for _ in 1..33 {
+        group = Transform::new(Kind::Group(vec![group]));
+    }
+    let build = |t| gear_ocio::build::transform(&c, t, false);
+    build(&group).unwrap();
+    let deeper = Transform::new(Kind::Group(vec![group.clone()]));
+    assert!(build(&deeper).is_err());
+    build(&group).unwrap();
+}
+
+#[test]
 fn a_colour_space_through_itself_is_refused() {
     let e = refused(
         "

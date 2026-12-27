@@ -1,13 +1,14 @@
 //! An OpenColorIO config (v1 or v2 YAML): colour spaces, roles, displays and views, view
 //! transforms, looks, named transforms, file and viewing rules.
 //!
-//! Follows OpenColorIO 2.5's config reader (`OCIOYaml.cpp`) and lookups (`Config.cpp`),
+//! Follows OpenColorIO 2.6's config reader (`OCIOYaml.cpp`) and lookups (`Config.cpp`),
 //! BSD-3-Clause, Copyright Contributors to the OpenColorIO Project.
 
 use crate::archive;
 use crate::transform::Transform;
 use anyhow::{Context, Result, anyhow, bail};
-use saphyr::{LoadableYamlNode, Scalar, Yaml};
+use saphyr::{Scalar, Yaml, YamlLoader};
+use saphyr_parser::{Event, Parser, SpannedEventReceiver};
 use std::path::{Path, PathBuf};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
@@ -41,6 +42,7 @@ pub struct ColorSpace {
 #[derive(Clone, Debug, Default)]
 pub struct View {
     pub name: String,
+    pub aliases: Vec<String>,
     /// With a view transform: the display colour space (`<USE_DISPLAY_NAME>` in shared views).
     pub view_transform: Option<String>,
     /// The display colour space (with a view transform) or the colour space (without one).
@@ -58,6 +60,16 @@ pub struct Display {
     pub shared: Vec<String>,
     /// Order of all view names (own and shared).
     pub order: Vec<String>,
+}
+
+impl View {
+    pub(crate) fn colorspace_name<'a>(&'a self, display: &'a Display) -> &'a str {
+        if self.colorspace.eq_ignore_ascii_case("<USE_DISPLAY_NAME>") {
+            &display.name
+        } else {
+            &self.colorspace
+        }
+    }
 }
 
 #[derive(Clone, Debug, Default)]
@@ -121,6 +133,7 @@ pub struct Config {
     pub viewing_rules: Vec<ViewingRule>,
     pub shared_views: Vec<View>,
     pub displays: Vec<Display>,
+    pub use_display_aliases: bool,
     pub active_displays: Vec<String>,
     pub active_views: Vec<String>,
     pub looks: Vec<Look>,
@@ -133,7 +146,7 @@ pub struct Config {
 }
 
 /// The built-in configs (OCIO's ACES configs, BSD-3-Clause), by name.
-pub const BUILTIN: [(&str, &str); 8] = [
+pub const BUILTIN: [(&str, &str); 10] = [
     (
         "cg-config-v1.0.0_aces-v1.3_ocio-v2.1",
         include_str!("../configs/cg-config-v1.0.0_aces-v1.3_ocio-v2.1.ocio"),
@@ -151,6 +164,10 @@ pub const BUILTIN: [(&str, &str); 8] = [
         include_str!("../configs/cg-config-v4.0.0_aces-v2.0_ocio-v2.5.ocio"),
     ),
     (
+        "cg-config-v5.0.0_aces-v2.1_ocio-v2.6",
+        include_str!("../configs/cg-config-v5.0.0_aces-v2.1_ocio-v2.6.ocio"),
+    ),
+    (
         "studio-config-v1.0.0_aces-v1.3_ocio-v2.1",
         include_str!("../configs/studio-config-v1.0.0_aces-v1.3_ocio-v2.1.ocio"),
     ),
@@ -166,15 +183,19 @@ pub const BUILTIN: [(&str, &str); 8] = [
         "studio-config-v4.0.0_aces-v2.0_ocio-v2.5",
         include_str!("../configs/studio-config-v4.0.0_aces-v2.0_ocio-v2.5.ocio"),
     ),
+    (
+        "studio-config-v5.0.0_aces-v2.1_ocio-v2.6",
+        include_str!("../configs/studio-config-v5.0.0_aces-v2.1_ocio-v2.6.ocio"),
+    ),
 ];
 
 /// `ocio://` names → built-in config names (`default`, `*-latest` aliases).
 pub fn builtin_name(uri: &str) -> Option<&'static str> {
     let n = uri.strip_prefix("ocio://")?;
-    let n = match n {
-        "default" | "cg-config-latest" => "cg-config-v4.0.0_aces-v2.0_ocio-v2.5",
-        "studio-config-latest" => "studio-config-v4.0.0_aces-v2.0_ocio-v2.5",
-        n => n,
+    let n = match n.to_ascii_lowercase().as_str() {
+        "default" | "cg-config-latest" => "cg-config-v5.0.0_aces-v2.1_ocio-v2.6",
+        "studio-config-latest" => "studio-config-v5.0.0_aces-v2.1_ocio-v2.6",
+        _ => n,
     };
     BUILTIN.iter().find(|b| b.0 == n).map(|b| b.0)
 }
@@ -208,8 +229,19 @@ impl Config {
     }
 
     pub fn parse(text: &str, working_dir: &Path) -> Result<Config> {
-        let docs = Yaml::load_from_str(text).map_err(|e| anyhow!("YAML: {e}"))?;
-        let root = docs.into_iter().next().context("empty config")?;
+        // Keep the version as text. As a YAML number, 2.10 would become 2.1.
+        let mut loader = YamlLoader::<Yaml>::default();
+        let mut version = false;
+        for event in Parser::new_from_str(text) {
+            let (event, span) = event.map_err(|e| anyhow!("YAML: {e}"))?;
+            loader.early_parse(!version || !matches!(&event, Event::Scalar(v, ..) if v.contains('.')));
+            version = matches!(&event, Event::Scalar(key, ..) if key == "ocio_profile_version");
+            loader.on_event(event, span);
+            if let Some(e) = loader.error() {
+                bail!("YAML: {e}");
+            }
+        }
+        let root = loader.into_documents().into_iter().next().context("empty config")?;
         let root = untag(&root);
         let map = root.as_mapping().context("config is not a YAML mapping")?;
         let mut c = Config {
@@ -220,11 +252,11 @@ impl Config {
         let get = |k: &str| map.iter().find(|(key, _)| key.as_str() == Some(k)).map(|(_, v)| v);
         let ver = get("ocio_profile_version").context("no ocio_profile_version")?;
         let vs = scalar_string(ver).context("ocio_profile_version")?;
-        let mut it = vs.split('.');
-        let major: u32 = it.next().and_then(|v| v.trim().parse().ok()).context("ocio_profile_version")?;
-        let minor: u32 = it.next().and_then(|v| v.trim().parse().ok()).unwrap_or(0);
-        if !(1..=2).contains(&major) {
-            bail!("ocio_profile_version {vs} is not supported (1 and 2 are)");
+        let (major, minor) = vs.split_once('.').unwrap_or((&vs, "0"));
+        let major = major.trim().parse().context("ocio_profile_version major")?;
+        let minor = minor.trim().parse().context("ocio_profile_version minor")?;
+        if !matches!((major, minor), (1, 0) | (2, 0..=6)) {
+            bail!("ocio_profile_version {vs} is not supported (expected 1.0 or 2.0 through 2.6)");
         }
         c.version = (major, minor);
         for (k, v) in map.iter() {
@@ -312,6 +344,20 @@ impl Config {
                                 }
                             }
                             c.displays.push(d);
+                        }
+                    }
+                    "use_display_aliases" => {
+                        c.use_display_aliases = match string(v).to_ascii_lowercase().as_str() {
+                            "true" | "yes" | "on" | "y" => true,
+                            "false" | "no" | "off" | "n" => false,
+                            _ => bail!("expected true or false"),
+                        };
+                    }
+                    "virtual_display" => {
+                        for item in seq(v) {
+                            if tag_of(item).as_deref() == Some("View") && !read_view(item)?.aliases.is_empty() {
+                                bail!("virtual display views cannot have aliases");
+                            }
                         }
                     }
                     "active_displays" => c.active_displays = list(v),
@@ -402,6 +448,13 @@ impl Config {
                 }
             }
         }
+        if c.use_display_aliases && c.version < (2, 6) {
+            bail!("use_display_aliases needs config version 2.6");
+        }
+        c.check_views(c.shared_views.iter())?;
+        for d in &c.displays {
+            c.check_views(c.views(d))?;
+        }
         Ok(c)
     }
 
@@ -446,8 +499,28 @@ impl Config {
         self.looks.iter().find(|l| l.name.eq_ignore_ascii_case(name.trim()))
     }
 
+    fn display_named(&self, name: &str) -> Option<&Display> {
+        self.displays.iter().find(|d| d.name.eq_ignore_ascii_case(name))
+    }
+
+    /// A display by name or, with `use_display_aliases`, by its display colour space.
     pub fn display(&self, name: &str) -> Option<&Display> {
-        self.displays.iter().find(|d| d.name.eq_ignore_ascii_case(name.trim()))
+        let name = name.trim();
+        if let Some(d) = self.display_named(name) {
+            return Some(d);
+        }
+        if !self.use_display_aliases || self.roles.iter().any(|(r, _)| r.eq_ignore_ascii_case(name)) {
+            return None;
+        }
+        let cs = self.colorspace(name).filter(|cs| cs.reference == Reference::Display)?;
+        // A matching name alone does not mean the display uses this colour space.
+        std::iter::once(&cs.name)
+            .chain(&cs.aliases)
+            .filter_map(|n| self.display_named(n))
+            .find(|d| {
+                self.views(d)
+                    .any(|v| self.colorspace(v.colorspace_name(d)).is_some_and(|c| c.name == cs.name))
+            })
     }
 
     /// The view transform used between the scene and display references
@@ -471,19 +544,44 @@ impl Config {
         if active.is_empty() {
             return self.displays.iter().collect();
         }
-        let l: Vec<&Display> = active.iter().filter_map(|n| self.display(n)).collect();
+        let l: Vec<&Display> = active.iter().filter_map(|n| self.display_named(n)).collect();
         if l.is_empty() { self.displays.iter().collect() } else { l }
     }
 
-    /// A display's view by name: its own, else a shared view it lists.
+    fn check_views<'a>(&self, views: impl Iterator<Item = &'a View>) -> Result<()> {
+        let mut names = std::collections::HashMap::new();
+        for v in views {
+            if !v.aliases.is_empty() && self.version < (2, 6) {
+                bail!("view aliases need config version 2.6");
+            }
+            for n in std::iter::once(&v.name).chain(&v.aliases) {
+                if let Some(other) = names.insert(n.to_ascii_lowercase(), &v.name)
+                    && other != &v.name
+                {
+                    bail!("view name or alias \"{n}\" used by both \"{other}\" and \"{}\"", v.name);
+                }
+            }
+        }
+        Ok(())
+    }
+
+    fn views<'a>(&'a self, display: &'a Display) -> impl Iterator<Item = &'a View> + Clone {
+        display.views.iter().chain(
+            display
+                .shared
+                .iter()
+                .filter_map(|n| self.shared_views.iter().find(|v| v.name.eq_ignore_ascii_case(n))),
+        )
+    }
+
+    /// A display's own or shared view by name, then by alias.
     pub fn view(&self, display: &Display, name: &str) -> Option<View> {
-        if let Some(v) = display.views.iter().find(|v| v.name.eq_ignore_ascii_case(name)) {
-            return Some(v.clone());
-        }
-        if display.shared.iter().any(|s| s.eq_ignore_ascii_case(name)) {
-            return self.shared_views.iter().find(|v| v.name.eq_ignore_ascii_case(name)).cloned();
-        }
-        None
+        let mut views = self.views(display);
+        views
+            .clone()
+            .find(|v| v.name.eq_ignore_ascii_case(name))
+            .or_else(|| views.find(|v| v.aliases.iter().any(|a| a.eq_ignore_ascii_case(name))))
+            .cloned()
     }
 
     /// The views a menu lists for `display` (`active_views` / `$OCIO_ACTIVE_VIEWS` applied, in
@@ -722,6 +820,15 @@ fn read_view(node: &Yaml) -> Result<View> {
     };
     Ok(View {
         name: m.str("name"),
+        aliases: match m.get("aliases") {
+            Some(y) => untag(y)
+                .as_sequence()
+                .context("view aliases must be a list")?
+                .iter()
+                .map(string)
+                .collect(),
+            None => Vec::new(),
+        },
         view_transform: vt,
         colorspace: cs,
         looks: m.opt_str("looks").unwrap_or_else(|| m.str("look")),
@@ -840,6 +947,62 @@ mod tests {
     use super::*;
 
     #[test]
+    fn profile_versions() {
+        let parse = |v| Config::parse(&format!("ocio_profile_version: {v}"), Path::new(""));
+        for v in ["1", "1.0", "2", "2.5", "2.6"] {
+            parse(v).unwrap();
+        }
+        for v in ["1.1", "2.7", "2.10", "'2.10'", "3"] {
+            let e = parse(v).unwrap_err().to_string();
+            assert!(e.contains(v.trim_matches('\'')) && e.contains("2.6"), "{e}");
+        }
+        assert_eq!(builtin_name("ocio://default"), Some("cg-config-v5.0.0_aces-v2.1_ocio-v2.6"));
+        assert_eq!(builtin_name("ocio://cg-config-latest"), builtin_name("ocio://default"));
+        assert_eq!(
+            builtin_name("ocio://studio-config-latest"),
+            Some("studio-config-v5.0.0_aces-v2.1_ocio-v2.6")
+        );
+    }
+
+    #[test]
+    fn display_and_view_aliases() {
+        let text = r#"
+ocio_profile_version: 2.6
+use_display_aliases: true
+roles: {monitor: panel}
+display_colorspaces:
+  - !<ColorSpace> {name: panel, aliases: [screen, lcd]}
+  - !<ColorSpace> {name: other, aliases: [unused]}
+colorspaces: [!<ColorSpace> {name: scene, aliases: [linear]}]
+shared_views:
+  - !<View> {name: shared, aliases: ["old, view"], view_transform: render, display_colorspace: <USE_DISPLAY_NAME>}
+  - !<View> {name: unlisted, aliases: [hidden], colorspace: panel}
+displays:
+  screen:
+    - !<View> {name: plain, aliases: [simple], colorspace: scene}
+    - !<Views> [shared]
+  other: [!<View> {name: plain, colorspace: scene}]
+  scene: [!<View> {name: plain, colorspace: scene}]
+active_views: [plain]
+"#;
+        let parse = |s: &str| Config::parse(s, Path::new(""));
+        let mut c = parse(text).unwrap();
+        let d = c.display("LCD").unwrap();
+        assert_eq!(d.name, "screen");
+        assert_eq!(c.display("panel").unwrap().name, "screen");
+        assert_eq!(c.view(d, "Old, View").unwrap().name, "shared");
+        assert!(c.view(d, "hidden").is_none());
+        for name in ["monitor", "unused", "linear"] {
+            assert!(c.display(name).is_none());
+        }
+        c.use_display_aliases = false;
+        assert!(c.display("lcd").is_none());
+        assert_eq!(c.view(c.display("screen").unwrap(), "Simple").unwrap().name, "plain");
+        assert!(parse(&text.replace("simple", "SHARED")).is_err());
+        assert!(parse(&text.replace("2.6", "2.5")).is_err());
+    }
+
+    #[test]
     fn builtin_configs_parse() {
         for (name, _) in BUILTIN {
             let c = Config::load(&format!("ocio://{name}")).unwrap();
@@ -848,6 +1011,7 @@ mod tests {
             assert!(!c.active_displays().is_empty());
         }
         let c = Config::load("ocio://studio-config-latest").unwrap();
+        assert_eq!(c.display("srgb_display").unwrap().name, "sRGB - Display");
         let d = c.display("sRGB - Display").unwrap();
         let v = c.active_views(d, None);
         assert!(

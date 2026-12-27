@@ -3,7 +3,7 @@
 //! transforms with their looks, named transforms, files and built-ins.
 //!
 //! Ports `BuildColorSpaceOps`, `BuildDisplayOps`, `BuildLookOps` and the simple transforms'
-//! builders of OpenColorIO 2.5, BSD-3-Clause, Copyright Contributors to the OpenColorIO Project.
+//! builders of OpenColorIO 2.6, BSD-3-Clause, Copyright Contributors to the OpenColorIO Project.
 
 use crate::config::{ColorSpace, Config, NamedTransform, Reference};
 use crate::curve::GradingStyle;
@@ -12,10 +12,11 @@ use crate::formats::FileArgs;
 use crate::ops::*;
 use crate::transform::{Kind, NegativeStyle, Transform};
 use anyhow::{Context, Result, anyhow, bail};
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::sync::Arc;
 
 thread_local! {
+    static DEPTH: Cell<u32> = const { Cell::new(0) };
     /// The colour spaces, looks, named and view transforms being built, outermost first (kind,
     /// lowercase name, direction).
     static BUILDING: RefCell<Vec<(&'static str, String, bool)>> = const { RefCell::new(Vec::new()) };
@@ -49,8 +50,16 @@ pub fn transform(cfg: &Config, t: &Transform, inverse: bool) -> Result<Vec<Op>> 
 }
 
 fn push_transform(ops: &mut Vec<Op>, cfg: &Config, t: &Transform, inverse: bool) -> Result<()> {
+    // OCIO counts groups too, even when no named transform refers back to itself.
+    let depth = DEPTH.get();
+    if depth > 32 {
+        bail!("more than 33 nested transforms");
+    }
     let first = ops.len();
-    push_kind(ops, cfg, t, inverse)?;
+    DEPTH.set(depth + 1);
+    let result = push_kind(ops, cfg, t, inverse);
+    DEPTH.set(depth);
+    result?;
     ops[first..].iter().try_for_each(Op::validate)
 }
 
@@ -183,10 +192,16 @@ fn push_kind(ops: &mut Vec<Op>, cfg: &Config, t: &Transform, inverse: bool) -> R
         }
         Kind::FixedFunction { style, params } => {
             let s = FixedStyle::from_config_name(style).ok_or_else(|| anyhow!("fixed function style \"{style}\""))?;
+            if s == FixedStyle::AcesRgbToHmj20 {
+                version(cfg, "FixedFunction", (2, 6))?;
+            }
             let f = Fixed::new(s, params.clone())?;
             ops.push(Op::Fixed(if inv { f.inverse()? } else { f }));
         }
         Kind::Builtin { style } => {
+            if style.eq_ignore_ascii_case("APPLE_LOG-APPLEWG_to_ACES2065-1") {
+                version(cfg, "Builtin", (2, 6))?;
+            }
             let b = crate::builtins::ops(style)?;
             if inv {
                 ops.extend(invert_ops(&b)?);
@@ -302,7 +317,7 @@ fn push_kind(ops: &mut Vec<Op>, cfg: &Config, t: &Transform, inverse: bool) -> R
     Ok(())
 }
 
-/// Refuses a grading transform that the config's version does not have yet.
+/// Refuses a transform that the config's version does not have yet.
 fn version(cfg: &Config, transform: &str, since: (u32, u32)) -> Result<()> {
     if cfg.version < since {
         bail!("{transform}Transform needs config version {}.{}", since.0, since.1);
@@ -579,18 +594,14 @@ pub fn display_view(
             ),
         },
     };
-    let dcs_name = if v.colorspace == "<USE_DISPLAY_NAME>" {
-        d.name.clone()
-    } else {
-        v.colorspace.clone()
-    };
-    let dcs = cfg.colorspace(&dcs_name);
+    let dcs_name = v.colorspace_name(d);
+    let dcs = cfg.colorspace(dcs_name);
     let cs_nt = if dcs.is_none() {
         if vt.is_some() || vnt.is_some() {
             bail!("view \"{view}\": display colour space \"{dcs_name}\" not found");
         }
         Some(
-            cfg.named_transform(&dcs_name)
+            cfg.named_transform(dcs_name)
                 .ok_or_else(|| anyhow!("view \"{view}\": \"{dcs_name}\" is neither a colour space nor a named transform"))?,
         )
     } else {

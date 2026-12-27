@@ -12,7 +12,7 @@
 
 use crate::build;
 use crate::curve;
-use crate::ops::{EcStyle, ExposureContrast, GammaStyle, Interp, Lut1d, Matrix, Op};
+use crate::ops::{EcParams, GammaStyle, Interp, Lut1d, Matrix, Op, exposure_contrast};
 use crate::primary::Prepared;
 use crate::program;
 use anyhow::{Result, bail};
@@ -770,7 +770,10 @@ fn step(op: &Op) -> Result<Step> {
         Op::Primary(p) => p.prepare().map_or(Step::Nothing, Step::Primary),
         Op::Tone(t) => t.prepare().map_or(Step::Nothing, Step::Tone),
         Op::HueCurve(c) => c.pack().map_or(Step::Nothing, Step::HueCurve),
-        Op::ExposureContrast(e) => exposure_contrast(e),
+        Op::ExposureContrast(e) => match exposure_contrast(e) {
+            EcParams::Line(k, o) => Step::Scale([k; 3], o.map(|x| [x; 3])),
+            EcParams::Power(a, e, k) => Step::Power(a, e, k),
+        },
         Op::Lut1d(l) => {
             op.validate()?;
             let l = if l.inverse { Arc::new(crate::lut::fast_inverse(l)) } else { l.clone() };
@@ -810,37 +813,4 @@ fn matrix(m: &Matrix) -> Step {
         return Step::Scale([m.m[0] as f32, m.m[5] as f32, m.m[10] as f32], o);
     }
     Step::Matrix([0, 1, 2].map(|r| [0, 1, 2].map(|c| m.m[r * 4 + c] as f32)), o)
-}
-
-/// `ExposureContrastOpCPU.cpp`, without its dynamic values.
-fn exposure_contrast(e: &ExposureContrast) -> Step {
-    const MIN: f64 = 0.001;
-    const VIDEO: f32 = 0.546_448_087_431_693_9;
-    let pivot = e.pivot.max(MIN) as f32;
-    let contrast = (e.contrast * e.gamma).max(MIN) as f32;
-    if e.style == EcStyle::Logarithmic {
-        let pivot = (((pivot as f64 / 0.18).log2()) * e.log_exposure_step + e.log_mid_gray).max(0.0) as f32;
-        // (the inverse keeps OpenColorIO's default step whatever the transform says, as it does)
-        let step = if e.inverse { 0.088 } else { e.log_exposure_step as f32 };
-        let exposure = e.exposure as f32 * step;
-        let (k, o) = if e.inverse {
-            let k = (1.0 / (e.contrast * e.gamma)).max(MIN) as f32;
-            (k, pivot - pivot * k - exposure)
-        } else {
-            (contrast, (exposure - pivot) * contrast + pivot)
-        };
-        return Step::Scale([k; 3], Some([o; 3]));
-    }
-    let mut exposure = 2f32.powf(e.exposure as f32);
-    let mut pivot = pivot;
-    if e.style == EcStyle::Video {
-        exposure = exposure.powf(VIDEO);
-        pivot = pivot.powf(VIDEO);
-    }
-    match (e.inverse, contrast == 1.0) {
-        (false, true) => Step::Scale([exposure; 3], None),
-        (true, true) => Step::Scale([1.0 / exposure; 3], None),
-        (false, false) => Step::Power(exposure / pivot, contrast, pivot),
-        (true, false) => Step::Power(1.0 / pivot, 1.0 / contrast, pivot * (1.0 / exposure)),
-    }
 }

@@ -2,7 +2,7 @@
 //! ACES 2.0 (output transform and its parts), Rec.2100 surround, HSV / HSY, xyY / u'v'Y / LUV,
 //! PQ, gamma-log and double-log curves.
 //!
-//! Ported from OpenColorIO 2.5 (`ops/fixedfunction`), BSD-3-Clause, Copyright Contributors to the
+//! Ported from OpenColorIO 2.6 (`ops/fixedfunction`), BSD-3-Clause, Copyright Contributors to the
 //! OpenColorIO Project.
 
 use anyhow::Result;
@@ -46,6 +46,8 @@ pub enum FixedStyle {
     AcesOutputTransform20Inv,
     AcesRgbToJmh20,
     AcesJmhToRgb20,
+    AcesRgbToHmj20,
+    AcesHmjToRgb20,
     AcesTonescaleCompress20Fwd,
     AcesTonescaleCompress20Inv,
     AcesGamutCompress20Fwd,
@@ -96,6 +98,8 @@ impl FixedStyle {
             AcesOutputTransform20Inv => AcesOutputTransform20Fwd,
             AcesRgbToJmh20 => AcesJmhToRgb20,
             AcesJmhToRgb20 => AcesRgbToJmh20,
+            AcesRgbToHmj20 => AcesHmjToRgb20,
+            AcesHmjToRgb20 => AcesRgbToHmj20,
             AcesTonescaleCompress20Fwd => AcesTonescaleCompress20Inv,
             AcesTonescaleCompress20Inv => AcesTonescaleCompress20Fwd,
             AcesGamutCompress20Fwd => AcesGamutCompress20Inv,
@@ -121,6 +125,7 @@ impl FixedStyle {
             "aces_gamutcomp13" => AcesGamutComp13Fwd,
             "aces2_outputtransform" | "aces_outputtransform20" => AcesOutputTransform20Fwd,
             "aces2_rgb_to_jmh" | "aces_rgb_to_jmh20" => AcesRgbToJmh20,
+            "aces2_rgb_to_hmj" => AcesRgbToHmj20,
             "aces2_tonescalecompress" | "aces_tonescalecompress20" => AcesTonescaleCompress20Fwd,
             "aces2_gamutcompress" | "aces_gamutcompress20" => AcesGamutCompress20Fwd,
             "rec2100_surround" | "rec2100surround" => Rec2100SurroundFwd,
@@ -157,6 +162,8 @@ impl FixedStyle {
             "acesoutputtransform20inv" => AcesOutputTransform20Inv,
             "rgb_to_jmh_20" => AcesRgbToJmh20,
             "jmh_to_rgb_20" => AcesJmhToRgb20,
+            "rgb_to_hmj_20" => AcesRgbToHmj20,
+            "hmj_to_rgb_20" => AcesHmjToRgb20,
             "tonescalecompress20fwd" => AcesTonescaleCompress20Fwd,
             "tonescalecompress20inv" => AcesTonescaleCompress20Inv,
             "gamutcompress20fwd" => AcesGamutCompress20Fwd,

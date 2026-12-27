@@ -57,9 +57,6 @@ fn main() -> Result<()> {
                     "  shader's maths, {} views: off by {:.3} of a 10-bit code at most ({})",
                     r.shaded, r.shader.by, r.shader.at
                 );
-                if r.no_shader > 0 {
-                    println!("  {} views have an op the shader does not have", r.no_shader);
-                }
                 r.refused.iter().for_each(|e| println!("  only one can make {e}"));
                 wrong |= !r.passed();
                 if let Some(g) = &gpu {

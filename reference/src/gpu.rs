@@ -125,8 +125,7 @@ impl Gpu {
                 crate::Case::Space(a, _) | crate::Case::View(a, ..) => a,
             };
             let px = if holds_light(&pair.ours, from) { &light } else { &code };
-            // (an op the shader does not have)
-            let Ok(program) = Programs::single(&ops) else { continue };
+            let program = Programs::single(&ops).with_context(|| case.to_string())?;
             for (x, got) in px.iter().zip(self.run(&program, px)?) {
                 let want = program.run(0, *x);
                 let mut by = apart([got[0], got[1], got[2]], want);

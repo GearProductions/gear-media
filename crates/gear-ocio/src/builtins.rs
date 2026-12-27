@@ -1,7 +1,7 @@
 //! OCIO's built-in transforms (`BuiltinTransform {style: ...}`): ACES (ACEScc / ACEScct / ACEScg,
 //! ADX, ACES 1.x and 2.0 output transforms, LMTs), camera log curves and gamuts, display
-//! encodings. `data/builtins.ctfs` holds each as the op list OpenColorIO 2.5.1 builds for it
-//! (exported with PyOpenColorIO), except for the 1D LUTs OCIO samples from functions: those are
+//! encodings. `data/builtins.ctfs` holds each as the op list OpenColorIO builds for it,
+//! except for the 1D LUTs OCIO samples from functions: those are
 //! named there and made here by the same functions (`GEN name`), bit for bit.
 //!
 //! The functions are ported from OpenColorIO 2.5 (`transforms/builtins`), BSD-3-Clause, Copyright
@@ -246,8 +246,8 @@ mod tests {
         let n = names();
         assert!(n.len() > 90);
         for s in &n {
-            // fixed functions may still be missing their GPU packing; the lists must read
-            ops(s).unwrap_or_else(|e| panic!("{s}: {e:#}"));
+            let ops = ops(s).unwrap_or_else(|e| panic!("{s}: {e:#}"));
+            crate::program::Programs::single(&ops).unwrap_or_else(|e| panic!("{s}: {e:#}"));
         }
     }
 }

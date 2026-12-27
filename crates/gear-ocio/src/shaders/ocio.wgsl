@@ -182,6 +182,11 @@ fn ocio_cdl_pow(v: vec3<f32>, power: vec3<f32>, clamp01: bool) -> vec3<f32> {
     return vec3<f32>(ocio_cdl_pow1(v.r, power.r, clamp01), ocio_cdl_pow1(v.g, power.g, clamp01), ocio_cdl_pow1(v.b, power.b, clamp01));
 }
 
+fn ocio_saturate(v: vec3<f32>, sat: f32) -> vec3<f32> {
+    let luma = v.r * 0.2126 + v.g * 0.7152 + v.b * 0.0722;
+    return luma + sat * (v - luma);
+}
+
 fn ocio_cdl(p: u32, v: vec3<f32>) -> vec3<f32> {
     let slope = vec3<f32>(OP[p], OP[p + 1u], OP[p + 2u]);
     let offset = vec3<f32>(OP[p + 3u], OP[p + 4u], OP[p + 5u]);
@@ -192,15 +197,38 @@ fn ocio_cdl(p: u32, v: vec3<f32>) -> vec3<f32> {
     let lo = select(vec3<f32>(-3.4e38), vec3<f32>(0.0), cl);
     let hi = select(vec3<f32>(3.4e38), vec3<f32>(1.0), cl);
     if (!rev) {
-        var o = ocio_cdl_pow(v * slope + offset, power, cl);
-        let luma = o.r * 0.2126 + o.g * 0.7152 + o.b * 0.0722;
-        o = luma + sat * (o - luma);
-        return clamp(o, lo, hi);
+        let o = ocio_cdl_pow(v * slope + offset, power, cl);
+        return clamp(ocio_saturate(o, sat), lo, hi);
     }
-    var o = clamp(v, lo, hi);
-    let luma = o.r * 0.2126 + o.g * 0.7152 + o.b * 0.0722;
-    o = ocio_cdl_pow(luma + sat * (o - luma), power, cl);
+    let o = ocio_cdl_pow(ocio_saturate(clamp(v, lo, hi), sat), power, cl);
     return clamp((o + offset) * slope, lo, hi);
+}
+
+fn ocio_primary(p: u32, v: vec3<f32>) -> vec3<f32> {
+    let rev = OP[p] != 0.0;
+    let sat = OP[p + 1u];
+    let lo = vec3<f32>(OP[p + 2u]);
+    let hi = vec3<f32>(OP[p + 3u]);
+    let offset = vec3<f32>(OP[p + 4u], OP[p + 5u], OP[p + 6u]);
+    let slope = vec3<f32>(OP[p + 7u], OP[p + 8u], OP[p + 9u]);
+    let pivot = OP[p + 10u];
+    let power = vec3<f32>(OP[p + 11u], OP[p + 12u], OP[p + 13u]);
+    var o = v;
+    if (rev) {
+        o = clamp(o, lo, hi);
+        if (sat != 1.0) { o = ocio_saturate(o, sat); }
+    } else {
+        o = (o + offset - pivot) * slope + pivot;
+    }
+    if (any(power != vec3<f32>(1.0))) {
+        let start = OP[p + 14u];
+        let extent = OP[p + 15u];
+        let x = o - start;
+        o = sign(x) * pow(abs(x) / extent, power) * extent + start;
+    }
+    if (rev) { return (o - pivot) * slope + pivot + offset; }
+    if (sat != 1.0) { o = ocio_saturate(o, sat); }
+    return clamp(o, lo, hi);
 }
 
 // Ops 3 to 9 on one channel, whose own parameters start at `q`.
@@ -304,6 +332,16 @@ fn ocio_run(start: u32, v_in: vec3<f32>) -> vec3<f32> {
             case 14u: { v = ocio_rgb_curve(p, v); }
             case 15u: { v = ocio_tone(p, v); }
             case 16u: { v = ocio_hue_curve(p, v); }
+            case 17u: { // exposure and contrast
+                let e = OP[p];
+                v *= OP[p + 1u];
+                if (e < 0.0) {
+                    v += OP[p + 2u];
+                } else {
+                    v = pow(max(v, vec3<f32>(0.0)), vec3<f32>(e)) * OP[p + 2u];
+                }
+            }
+            case 18u: { v = ocio_primary(p, v); }
             default: { break; }
         }
         pc += u32(OP[pc + 1u]);

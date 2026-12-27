@@ -1,6 +1,6 @@
 //! The fixed functions' parameter blocks and the f32 mirror of `shaders/fixed.wgsl`.
 //!
-//! Ported from OpenColorIO 2.5 (`ops/fixedfunction`, `FixedFunctionOpCPU.cpp`, `ACES2/Transform.cpp`),
+//! Ported from OpenColorIO 2.6 (`ops/fixedfunction`, `FixedFunctionOpCPU.cpp`, `ACES2/Transform.cpp`),
 //! BSD-3-Clause, Copyright Contributors to the OpenColorIO Project.
 
 use anyhow::{Result, bail};
@@ -16,7 +16,7 @@ pub fn validate(style: FixedStyle, params: &[f64]) -> Result<()> {
     let want = match style {
         AcesGamutComp13Fwd | AcesGamutComp13Inv => 7,
         AcesOutputTransform20Fwd | AcesOutputTransform20Inv | AcesGamutCompress20Fwd | AcesGamutCompress20Inv => 9,
-        AcesRgbToJmh20 | AcesJmhToRgb20 => 8,
+        AcesRgbToJmh20 | AcesJmhToRgb20 | AcesRgbToHmj20 | AcesHmjToRgb20 => 8,
         AcesTonescaleCompress20Fwd | AcesTonescaleCompress20Inv | Rec2100SurroundFwd | Rec2100SurroundInv => 1,
         LinToDoubleLog | DoubleLogToLin => 13,
         LinToGammaLog | GammaLogToLin => 10,
@@ -113,6 +113,8 @@ const A2_TS_FWD: u32 = 27;
 const A2_TS_INV: u32 = 28;
 const A2_GC_FWD: u32 = 29;
 const A2_GC_INV: u32 = 30;
+const A2_RGB_TO_HMJ: u32 = 31;
+const A2_HMJ_TO_RGB: u32 = 32;
 
 // ACES 2.0 block: four 3x3 matrices (row-major), scalars, then for the styles that compress
 // chroma or the gamut, the hue table (hue, cusp J, cusp M, 1 / upper hull gamma per entry) and
@@ -357,9 +359,14 @@ pub fn pack(f: &Fixed) -> Result<(u32, Vec<f32>)> {
             let id = if f.style == AcesTonescaleCompress20Fwd { A2_TS_FWD } else { A2_TS_INV };
             (id, a2_block(&t.p_in, &t.p_in, Some(&t)))
         }
-        AcesRgbToJmh20 | AcesJmhToRgb20 => {
+        AcesRgbToJmh20 | AcesJmhToRgb20 | AcesRgbToHmj20 | AcesHmjToRgb20 => {
             let jp = jmh_params(&prims_at(p, 0));
-            let id = if f.style == AcesRgbToJmh20 { A2_RGB_TO_JMH } else { A2_JMH_TO_RGB };
+            let id = match f.style {
+                AcesRgbToJmh20 => A2_RGB_TO_JMH,
+                AcesJmhToRgb20 => A2_JMH_TO_RGB,
+                AcesRgbToHmj20 => A2_RGB_TO_HMJ,
+                _ => A2_HMJ_TO_RGB,
+            };
             (id, a2_block(&jp, &jp, None))
         }
     })
@@ -1104,6 +1111,11 @@ pub fn eval(style: u32, p: &[f32], v: [f32; 3]) -> [f32; 3] {
         HSY_TO_RGB => hsy_to_rgb(v, b.f(0)),
         A2_OUT_FWD | A2_OUT_INV => a2_output(&b, 0, v, style == A2_OUT_INV),
         A2_RGB_TO_JMH..=A2_GC_INV => a2_jmh(&b, 0, style, v),
+        A2_RGB_TO_HMJ => {
+            let [j, m, h] = a2_jmh(&b, 0, A2_RGB_TO_JMH, v);
+            [h / 360.0, m / 200.0, j / 100.0]
+        }
+        A2_HMJ_TO_RGB => a2_jmh(&b, 0, A2_JMH_TO_RGB, [v[2] * 100.0, v[1] * 200.0, v[0] * 360.0]),
         _ => v,
     }
 }

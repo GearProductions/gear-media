@@ -173,4 +173,52 @@ impl Primary {
         };
         (moved || self.clamps() != (None, None) || self.saturation != 1.0 || p.offset != [0.0; 3]).then_some(p)
     }
+
+    /// Linear exposure is a slope about zero and linear contrast a signed power about zero.
+    /// This gives all three styles the same steps on the shader.
+    pub(crate) fn pack(&self) -> Option<Vec<f32>> {
+        let p = self.prepare()?;
+        let (slope, pivot) = p.contrast.unwrap_or_else(|| (p.exposure.unwrap(), 0.0));
+        let (power, start, extent) = match p.linear_power {
+            Some((e, pivot)) => (e, 0.0, pivot),
+            None => p.power.unwrap_or(([1.0; 3], 0.0, 1.0)),
+        };
+        let mut d = vec![p.inverse as u32 as f32, p.saturation.unwrap_or(1.0)];
+        d.extend(p.clamp.map(|x| x.clamp(-f32::MAX, f32::MAX)));
+        d.extend(p.offset);
+        d.extend(slope);
+        d.push(pivot);
+        d.extend(power);
+        d.extend([start, extent]);
+        Some(d)
+    }
+}
+
+/// Mirror of `ocio_primary`, with the constants from [`Primary::pack`].
+pub(crate) fn eval(p: &[f32], v: [f32; 3]) -> [f32; 3] {
+    let (sat, pivot, start, extent) = (p[1], p[10], p[14], p[15]);
+    let clamp = |v: [f32; 3]| v.map(|x| x.max(p[2]).min(p[3]));
+    let saturate = |v: [f32; 3]| {
+        if sat == 1.0 {
+            return v;
+        }
+        let luma = v[0] * 0.2126 + v[1] * 0.7152 + v[2] * 0.0722;
+        v.map(|x| luma + sat * (x - luma))
+    };
+    let power = |v: [f32; 3]| {
+        if p[11..14] == [1.0; 3] {
+            return v;
+        }
+        std::array::from_fn(|c| {
+            let x = v[c] - start;
+            (x.abs() / extent).powf(p[11 + c]).copysign(x) * extent + start
+        })
+    };
+    if p[0] == 0.0 {
+        let v = std::array::from_fn(|c| (v[c] + p[4 + c] - pivot) * p[7 + c] + pivot);
+        clamp(saturate(power(v)))
+    } else {
+        let v = power(saturate(clamp(v)));
+        std::array::from_fn(|c| (v[c] - pivot) * p[7 + c] + pivot + p[4 + c])
+    }
 }

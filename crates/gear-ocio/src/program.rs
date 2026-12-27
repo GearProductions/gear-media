@@ -6,7 +6,7 @@
 //! the program's LUT tables (ops point at them by absolute index). Several programs share one
 //! buffer ([`Programs`]). Constants are computed as OCIO's CPU renderers compute them.
 
-use crate::ops::{Cdl, Gamma, GammaStyle, Interp, Log, Lut1d, Lut3d, Matrix, Op, Range};
+use crate::ops::{Cdl, EcParams, Gamma, GammaStyle, Interp, Log, Lut1d, Lut3d, Matrix, Op, Range, exposure_contrast};
 use anyhow::{Result, bail};
 use std::sync::Arc;
 
@@ -27,6 +27,8 @@ pub const FIXED: u32 = 13;
 pub const CURVE: u32 = 14;
 pub const TONE: u32 = 15;
 pub const HUE_CURVE: u32 = 16;
+pub const EXPOSURE_CONTRAST: u32 = 17;
+pub const PRIMARY: u32 = 18;
 
 /// Stands for "no bound" in a Range (the shader has no infinity literal).
 const BIG: f32 = f32::MAX;
@@ -206,8 +208,19 @@ impl Programs {
                     header(&mut self.data, HUE_CURVE, &p);
                 }
             }
-            Op::ExposureContrast(_) => bail!("ExposureContrast is not supported on the GPU"),
-            Op::Primary(_) => bail!("GradingPrimary is not supported on the GPU"),
+            Op::ExposureContrast(e) => {
+                // A line passes negatives through. Only the power clamps them.
+                let params = match exposure_contrast(e) {
+                    EcParams::Line(k, o) => [-1.0, k, o.unwrap_or(0.0)],
+                    EcParams::Power(a, e, k) => [e, a, k],
+                };
+                header(&mut self.data, EXPOSURE_CONTRAST, &params);
+            }
+            Op::Primary(t) => {
+                if let Some(p) = t.pack() {
+                    header(&mut self.data, PRIMARY, &p);
+                }
+            }
         }
         Ok(())
     }
@@ -690,6 +703,15 @@ pub fn run(d: &[f32], start: u32, mut v: [f32; 3]) -> [f32; 3] {
             }
             TONE => v = crate::tone::eval(&d[p..], v),
             HUE_CURVE => v = crate::hue::eval(&d[p..], v),
+            EXPOSURE_CONTRAST => {
+                let (e, a, k) = (d[p], d[p + 1], d[p + 2]);
+                v = if e < 0.0 {
+                    v.map(|x| x * a + k)
+                } else {
+                    v.map(|x| (x * a).max(0.0).powf(e) * k)
+                };
+            }
+            PRIMARY => v = crate::primary::eval(&d[p..], v),
             _ => break,
         }
         pc += d[pc + 1] as usize;
