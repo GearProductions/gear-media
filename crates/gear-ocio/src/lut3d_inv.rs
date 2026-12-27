@@ -145,6 +145,10 @@ impl Inverse {
                 let off = (ind[0] * g + ind[1]) * g + ind[2];
                 DIRS.map(|d| {
                     let p = corners.map(|c| dot(&d, &grid[(off + c) * 3..]));
+                    if !p.iter().all(|x| x.is_finite()) {
+                        // (a LUT with NaN or infinities: these say nothing of what `invert_cell` finds)
+                        return [f32::NEG_INFINITY, f32::INFINITY];
+                    }
                     let (lo, hi) = p.iter().fold((f32::MAX, f32::MIN), |(lo, hi), &x| (lo.min(x), hi.max(x)));
                     let m = 1e-5 * (1.0 + lo.abs().max(hi.abs()));
                     [lo - m, hi + m]
@@ -227,6 +231,15 @@ impl Inverse {
     }
 }
 
+/// C++'s `std::min` and `std::max`: with a NaN on either side, `a`.
+fn least(a: f32, b: f32) -> f32 {
+    if b < a { b } else { a }
+}
+
+fn most(a: f32, b: f32) -> f32 {
+    if a < b { b } else { a }
+}
+
 /// `RangeTree::initialize`: per cell min / max (leaf level), cells sorted by an interleaved-bits
 /// hash, then each level up the min / max of its children.
 fn range_tree(grid: &[f32], g: usize) -> (Vec<Level>, Vec<[usize; 3]>) {
@@ -276,8 +289,7 @@ fn range_tree(grid: &[f32], g: usize) -> (Vec<Level>, Vec<[usize; 3]>) {
             let mut mx = mn;
             for &co in &corners[1..] {
                 let x = grid[(off + co) * 3 + c];
-                mn = mn.min(x);
-                mx = mx.max(x);
+                (mn, mx) = (least(mn, x), most(mx, x));
             }
             leaf.min[i * 3 + c] = mn - 1e-6;
             leaf.max[i * 3 + c] = mx + 1e-6;
@@ -316,8 +328,8 @@ fn range_tree(grid: &[f32], g: usize) -> (Vec<Level>, Vec<[usize; 3]>) {
                 let mut mn = below.min[idx * 3 + c];
                 let mut mx = below.max[idx * 3 + c];
                 for j in 1..children[i].min(1 << chans) {
-                    mn = mn.min(below.min[(idx + j) * 3 + c]);
-                    mx = mx.max(below.max[(idx + j) * 3 + c]);
+                    mn = least(mn, below.min[(idx + j) * 3 + c]);
+                    mx = most(mx, below.max[(idx + j) * 3 + c]);
                 }
                 lv.min[i * 3 + c] = mn;
                 lv.max[i * 3 + c] = mx;

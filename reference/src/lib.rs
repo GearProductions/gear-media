@@ -43,11 +43,14 @@ pub struct Pair {
 }
 
 impl Pair {
-    pub fn load(path: &str) -> Result<Pair> {
-        Ok(Pair {
-            ours: Config::load(path)?,
-            theirs: ocio::Config::create_from_file(path).map_err(err)?,
-        })
+    /// None when both refuse the config; an error when only one does.
+    pub fn load(path: &str) -> Result<Option<Pair>> {
+        match (Config::load(path), ocio::Config::create_from_file(path)) {
+            (Ok(ours), Ok(theirs)) => Ok(Some(Pair { ours, theirs })),
+            (Err(_), Err(_)) => Ok(None),
+            (Err(e), Ok(_)) => Err(e.context("only OpenColorIO reads this config")),
+            (Ok(_), Err(e)) => Err(err(e).context("only gear-ocio reads this config")),
+        }
     }
 
     /// From the scene-linear space to each other one and back, and each one to every view.
@@ -228,7 +231,7 @@ pub(crate) fn unsettled(x: Rgb, f: impl Fn(&[Rgb]) -> Vec<Rgb>) -> f32 {
 
 /// A grading with NaN for a control (the tests' config has some): the shader promises nothing.
 pub(crate) fn nan_control(case: &Case) -> bool {
-    matches!(case, Case::Space(a, b) | Case::View(a, b, _) if a.contains("_nan") || b.contains("_nan"))
+    matches!(case, Case::Space(a, b) | Case::View(a, b, _) if a.contains("gt_nan") || b.contains("gt_nan"))
 }
 
 /// Compares every `every`-th transform of `pair`.

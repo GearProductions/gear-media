@@ -3,7 +3,7 @@
 //! tests' own, and one that has every built-in transform. `--gpu` also runs the shader, on the driver wgpu picks.
 //! `reference record`: writes OpenColorIO's answers for `gear-ocio/tests/cpu`.
 
-use anyhow::{Result, bail};
+use anyhow::{Context, Result, bail};
 use reference::{Pair, builtins, check, gpu::Gpu, record};
 use std::path::PathBuf;
 
@@ -13,7 +13,7 @@ fn main() -> Result<()> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     match args.first().map(String::as_str) {
         Some("record") => {
-            let answers = record(&Pair::load(&own)?)?;
+            let answers = record(&Pair::load(&own)?.context("refused")?)?;
             let bytes: Vec<u8> = answers.as_flattened().iter().flat_map(|v| v.to_le_bytes()).collect();
             std::fs::write(ocio.join("tests/cpu/expected.f32"), bytes)?;
             println!("{} colours", answers.len());
@@ -37,14 +37,21 @@ fn main() -> Result<()> {
             let gpu = if args.iter().any(|a| a == "--gpu") { Some(Gpu::new()?) } else { None };
             let mut wrong = false;
             for path in configs {
-                let pair = Pair::load(&path)?;
+                let name = path.rsplit(['/', '\\']).next().unwrap();
+                let pair = match Pair::load(&path) {
+                    Ok(Some(p)) => p,
+                    Ok(None) => {
+                        println!("{name}: refused by both");
+                        continue;
+                    }
+                    Err(e) => {
+                        println!("{name}: {e:#}");
+                        wrong = true;
+                        continue;
+                    }
+                };
                 let r = check(&pair, every);
-                println!(
-                    "{}: {} transforms, {} with OpenColorIO's bits",
-                    path.rsplit(['/', '\\']).next().unwrap(),
-                    r.cases,
-                    r.same
-                );
+                println!("{name}: {} transforms, {} with OpenColorIO's bits", r.cases, r.same);
                 println!("  processor: off by {:.1e} at most ({})", r.cpu.by, r.cpu.at);
                 println!(
                     "  shader's maths, {} views: off by {:.3} of a 10-bit code at most ({})",

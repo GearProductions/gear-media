@@ -779,3 +779,12 @@ colorspaces:
   - !<ColorSpace>
     name: "file_gc_slopes_first.ctf"
     to_scene_reference: !<FileTransform> {src: gc_slopes_first.ctf}
+  - !<ColorSpace>
+    name: "file_nan.cube"
+    to_scene_reference: !<FileTransform> {src: nan.cube, interpolation: linear}
+  - !<ColorSpace>
+    name: "file_nan.cube_tetrahedral"
+    to_scene_reference: !<FileTransform> {src: nan.cube, interpolation: tetrahedral}
+  - !<ColorSpace>
+    name: "file_nan_ind.clf"
+    to_scene_reference: !<FileTransform> {src: nan_ind.clf}

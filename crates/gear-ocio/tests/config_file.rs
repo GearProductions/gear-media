@@ -181,6 +181,12 @@ fn refusals() {
             "!<RangeTransform> {min_in_value: 1, max_in_value: 0, min_out_value: 0, max_out_value: 1}",
             "range",
         ),
+        (
+            "!<RangeTransform> {min_in_value: 0.5, max_in_value: 0.5, min_out_value: 0, max_out_value: 1, direction: inverse}",
+            "range",
+        ),
+        ("!<AllocationTransform> {allocation: uniform, vars: [0.5, 0.5]}", "allocation"),
+        ("!<AllocationTransform> {allocation: lg2, vars: [2, 2], direction: inverse}", "allocation"),
         ("!<CDLTransform> {slope: [-1, 1, 1]}", "slope"),
         ("!<FileTransform> {src: a.ccc, cccid: other}", "other"),
         ("!<FileTransform> {src: empty.clf}", "no operation"),
