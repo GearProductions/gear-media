@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ProcessList version="2" id="ce77f33da7b20be9bb7a72ff67a534a5">
+    <GradingPrimary inBitDepth="32f" outBitDepth="32f" style="log">
+        <Brightness rgb="1 0.5 -0.5" master="0.3" />
+        <Saturation master="1.2" />
+    </GradingPrimary>
+</ProcessList>

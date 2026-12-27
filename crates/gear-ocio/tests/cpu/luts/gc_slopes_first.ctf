@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ProcessList version="2.5" id="gc_slopes_first">
+    <GradingRGBCurve inBitDepth="32f" outBitDepth="32f" style="log">
+        <Red><Slopes>1 0.5 2</Slopes><ControlPoints>0 0 1 0.9</ControlPoints></Red>
+        <Green></Green>
+        <Blue><Slopes>1 0.5 2</Slopes><ControlPoints>0 0 0.3 0.2 0.6 0.7 1 1</ControlPoints></Blue>
+    </GradingRGBCurve>
+</ProcessList>

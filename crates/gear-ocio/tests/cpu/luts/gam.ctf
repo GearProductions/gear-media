@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ProcessList version="1.3" id="f600e8cb83687c46c91ae6565e3df01e">
+    <Gamma inBitDepth="32f" outBitDepth="32f" style="basicFwd">
+        <GammaParams gamma="2.2" />
+    </Gamma>
+</ProcessList>

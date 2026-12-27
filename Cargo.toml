@@ -1,0 +1,41 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "reference"]
+# (the reference builds a second OpenColorIO: name it with `-p reference`)
+default-members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+repository = "https://github.com/GearProductions/gear-media"
+rust-version = "1.90"
+
+[workspace.dependencies]
+gear-aces = { path = "crates/gear-aces" }
+gear-ocio = { path = "crates/gear-ocio" }
+
+anyhow = "1.0"
+half = { version = "2.7", features = ["bytemuck"] }
+bytemuck = { version = "1.25", features = ["derive"] }
+rayon = "1.12"
+wgpu = "30"
+pollster = "0.4"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 4
+
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3
+[workspace.lints.clippy]
+needless_range_loop = "allow"
+too_many_arguments = "allow"
+type_complexity = "allow"
+# constants are kept as their specifications print them
+excessive_precision = "allow"

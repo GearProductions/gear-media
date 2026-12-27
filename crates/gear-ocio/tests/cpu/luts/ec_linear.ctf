@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ProcessList version="1.3" id="1c99c0eb2b3a7c1a3b3581ad1945ef9c">
+    <ExposureContrast inBitDepth="32f" outBitDepth="32f" style="linear">
+        <ECParams exposure="0.7" contrast="1.2" gamma="1.1" pivot="0.18" />
+    </ExposureContrast>
+</ProcessList>

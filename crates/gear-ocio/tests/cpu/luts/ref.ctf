@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ProcessList version="2" id="x"><Reference inBitDepth="32f" outBitDepth="32f" path="l1.ctf"/><Reference inBitDepth="32f" outBitDepth="32f" path="gam.ctf" inverted="true"/></ProcessList>

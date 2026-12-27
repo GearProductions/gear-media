@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ProcessList version="1.4" id="3ad594ed16b56b0646e9116ecc387f07">
+    <LUT1D inBitDepth="32f" outBitDepth="32f" hueAdjust="dw3">
+        <Array dim="16 1">
+          0
+ 0.25819889
+ 0.36514837
+ 0.44721359
+ 0.51639777
+ 0.57735026
+ 0.63245553
+ 0.68313003
+ 0.73029673
+ 0.77459669
+ 0.81649661
+ 0.85634881
+ 0.89442718
+ 0.93094933
+ 0.96609181
+          1
+        </Array>
+    </LUT1D>
+</ProcessList>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ProcessList version="2.5" id="hc">
+    <GradingHueCurve inBitDepth="32f" outBitDepth="32f" style="linear">
+        <HueSat><ControlPoints>0 1.2 0.3 0.8 0.7 1</ControlPoints></HueSat>
+        <LumLum><ControlPoints>-7 -6.5 0 0.2 7 7.1</ControlPoints><Slopes>1 0.8 1.1</Slopes></LumLum>
+    </GradingHueCurve>
+</ProcessList>
