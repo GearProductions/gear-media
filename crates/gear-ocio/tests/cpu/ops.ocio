@@ -1,0 +1,781 @@
+ocio_profile_version: 2.5
+search_path: luts
+roles: {scene_linear: lin, default: lin}
+file_rules: [!<Rule> {name: Default, colorspace: default}]
+displays: {d: [!<View> {name: v, colorspace: lin}]}
+active_displays: []
+active_views: []
+environment: {}
+colorspaces:
+  - !<ColorSpace> {name: lin}
+  - !<ColorSpace>
+    name: "exp_clamp"
+    to_scene_reference: !<ExponentTransform> {value: [2.2, 1.8, 0.7, 1], style: clamp}
+  - !<ColorSpace>
+    name: "exp1_clamp"
+    to_scene_reference: !<ExponentTransform> {value: [1, 1, 1, 1], style: clamp}
+  - !<ColorSpace>
+    name: "exp2_clamp"
+    to_scene_reference: !<GroupTransform> {children: [!<ExponentTransform> {value: 2.2, style: clamp}, !<ExponentTransform> {value: 1.3, style: clamp}]}
+  - !<ColorSpace>
+    name: "exp2inv_clamp"
+    to_scene_reference: !<GroupTransform> {children: [!<ExponentTransform> {value: 2.2, style: clamp}, !<ExponentTransform> {value: 2.4, style: mirror, direction: inverse}]}
+  - !<ColorSpace>
+    name: "exp_mirror"
+    to_scene_reference: !<ExponentTransform> {value: [2.2, 1.8, 0.7, 1], style: mirror}
+  - !<ColorSpace>
+    name: "exp1_mirror"
+    to_scene_reference: !<ExponentTransform> {value: [1, 1, 1, 1], style: mirror}
+  - !<ColorSpace>
+    name: "exp2_mirror"
+    to_scene_reference: !<GroupTransform> {children: [!<ExponentTransform> {value: 2.2, style: mirror}, !<ExponentTransform> {value: 1.3, style: mirror}]}
+  - !<ColorSpace>
+    name: "exp2inv_mirror"
+    to_scene_reference: !<GroupTransform> {children: [!<ExponentTransform> {value: 2.2, style: mirror}, !<ExponentTransform> {value: 2.4, style: mirror, direction: inverse}]}
+  - !<ColorSpace>
+    name: "exp_pass_thru"
+    to_scene_reference: !<ExponentTransform> {value: [2.2, 1.8, 0.7, 1], style: pass_thru}
+  - !<ColorSpace>
+    name: "exp1_pass_thru"
+    to_scene_reference: !<ExponentTransform> {value: [1, 1, 1, 1], style: pass_thru}
+  - !<ColorSpace>
+    name: "exp2_pass_thru"
+    to_scene_reference: !<GroupTransform> {children: [!<ExponentTransform> {value: 2.2, style: pass_thru}, !<ExponentTransform> {value: 1.3, style: pass_thru}]}
+  - !<ColorSpace>
+    name: "exp2inv_pass_thru"
+    to_scene_reference: !<GroupTransform> {children: [!<ExponentTransform> {value: 2.2, style: pass_thru}, !<ExponentTransform> {value: 2.4, style: pass_thru, direction: inverse}]}
+  - !<ColorSpace>
+    name: "ewl_linear"
+    to_scene_reference: !<ExponentWithLinearTransform> {gamma: [2.4, 2.2, 1.8, 1], offset: [0.055, 0.099, 0.03, 0], style: linear}
+  - !<ColorSpace>
+    name: "ewl1_linear"
+    to_scene_reference: !<ExponentWithLinearTransform> {gamma: 1, offset: 0, style: linear}
+  - !<ColorSpace>
+    name: "ewl_mirror"
+    to_scene_reference: !<ExponentWithLinearTransform> {gamma: [2.4, 2.2, 1.8, 1], offset: [0.055, 0.099, 0.03, 0], style: mirror}
+  - !<ColorSpace>
+    name: "ewl1_mirror"
+    to_scene_reference: !<ExponentWithLinearTransform> {gamma: 1, offset: 0, style: mirror}
+  - !<ColorSpace>
+    name: "log_2"
+    to_scene_reference: !<LogTransform> {base: 2}
+  - !<ColorSpace>
+    name: "log_10"
+    to_scene_reference: !<LogTransform> {base: 10}
+  - !<ColorSpace>
+    name: "log_2.718281828"
+    to_scene_reference: !<LogTransform> {base: 2.718281828}
+  - !<ColorSpace>
+    name: "log_3"
+    to_scene_reference: !<LogTransform> {base: 3}
+  - !<ColorSpace>
+    name: "logaff"
+    to_scene_reference: !<LogAffineTransform> {base: 10, log_side_slope: [0.3, 0.25, 0.35], log_side_offset: 0.67, lin_side_slope: 0.989, lin_side_offset: [0.0108, 0.02, 0.001]}
+  - !<ColorSpace>
+    name: "logaff_rt"
+    to_scene_reference: !<GroupTransform> {children: [!<LogAffineTransform> {base: 10, log_side_slope: 0.3, log_side_offset: 0.67, lin_side_slope: 0.989, lin_side_offset: 0.0108}, !<LogAffineTransform> {base: 10, log_side_slope: 0.3, log_side_offset: 0.67, lin_side_slope: 0.989, lin_side_offset: 0.0108, direction: inverse}]}
+  - !<ColorSpace>
+    name: "logcam"
+    to_scene_reference: !<LogCameraTransform> {base: 10, log_side_slope: 0.2471, log_side_offset: 0.3855, lin_side_slope: 5.5556, lin_side_offset: 0.0523, lin_side_break: [0.0106, 0.02, 0.005]}
+  - !<ColorSpace>
+    name: "logcam_ls"
+    to_scene_reference: !<LogCameraTransform> {base: 2, log_side_slope: 0.0570776, log_side_offset: 0.5547945, lin_side_break: 0.0078125, linear_slope: 10.5402}
+  - !<ColorSpace>
+    name: "mat"
+    to_scene_reference: !<MatrixTransform> {matrix: [0.9,0.08,0.02,0, 0.05,0.9,0.05,0, 0.02,0.1,0.88,0, 0,0,0,1]}
+  - !<ColorSpace>
+    name: "mat_off"
+    to_scene_reference: !<MatrixTransform> {matrix: [0.9,0.08,0.02,0, 0.05,0.9,0.05,0, 0.02,0.1,0.88,0, 0,0,0,1], offset: [0.1, -0.2, 0.01, 0]}
+  - !<ColorSpace>
+    name: "scale"
+    to_scene_reference: !<MatrixTransform> {matrix: [2,0,0,0, 0,0.5,0,0, 0,0,1.1,0, 0,0,0,1]}
+  - !<ColorSpace>
+    name: "scale_off"
+    to_scene_reference: !<MatrixTransform> {matrix: [2,0,0,0, 0,0.5,0,0, 0,0,1.1,0, 0,0,0,1], offset: [0.1, -0.2, 0.01, 0]}
+  - !<ColorSpace>
+    name: "r01"
+    to_scene_reference: !<RangeTransform> {min_in_value: 0, max_in_value: 1, min_out_value: 0, max_out_value: 1}
+  - !<ColorSpace>
+    name: "rscale"
+    to_scene_reference: !<RangeTransform> {min_in_value: -0.1, max_in_value: 1.3, min_out_value: 0.2, max_out_value: 0.8}
+  - !<ColorSpace>
+    name: "rmin"
+    to_scene_reference: !<RangeTransform> {min_in_value: 0, min_out_value: 0}
+  - !<ColorSpace>
+    name: "rmax"
+    to_scene_reference: !<RangeTransform> {max_in_value: 1.5, max_out_value: 1.5}
+  - !<ColorSpace>
+    name: "rnoclamp"
+    to_scene_reference: !<RangeTransform> {min_in_value: -0.1, max_in_value: 1.3, min_out_value: 0.2, max_out_value: 0.8, style: noClamp}
+  - !<ColorSpace>
+    name: "r01+rscale"
+    to_scene_reference: !<GroupTransform> {children: [!<RangeTransform> {min_in_value: 0, max_in_value: 1, min_out_value: 0, max_out_value: 1}, !<RangeTransform> {min_in_value: -0.1, max_in_value: 1.3, min_out_value: 0.2, max_out_value: 0.8}]}
+  - !<ColorSpace>
+    name: "rscale+r01"
+    to_scene_reference: !<GroupTransform> {children: [!<RangeTransform> {min_in_value: -0.1, max_in_value: 1.3, min_out_value: 0.2, max_out_value: 0.8}, !<RangeTransform> {min_in_value: 0, max_in_value: 1, min_out_value: 0, max_out_value: 1}]}
+  - !<ColorSpace>
+    name: "rscale+rscale"
+    to_scene_reference: !<GroupTransform> {children: [!<RangeTransform> {min_in_value: -0.1, max_in_value: 1.3, min_out_value: 0.2, max_out_value: 0.8}, !<RangeTransform> {min_in_value: -0.1, max_in_value: 1.3, min_out_value: 0.2, max_out_value: 0.8}]}
+  - !<ColorSpace>
+    name: "rmin+r01"
+    to_scene_reference: !<GroupTransform> {children: [!<RangeTransform> {min_in_value: 0, min_out_value: 0}, !<RangeTransform> {min_in_value: 0, max_in_value: 1, min_out_value: 0, max_out_value: 1}]}
+  - !<ColorSpace>
+    name: "rmin+rscale"
+    to_scene_reference: !<GroupTransform> {children: [!<RangeTransform> {min_in_value: 0, min_out_value: 0}, !<RangeTransform> {min_in_value: -0.1, max_in_value: 1.3, min_out_value: 0.2, max_out_value: 0.8}]}
+  - !<ColorSpace>
+    name: "rmax+r01"
+    to_scene_reference: !<GroupTransform> {children: [!<RangeTransform> {max_in_value: 1.5, max_out_value: 1.5}, !<RangeTransform> {min_in_value: 0, max_in_value: 1, min_out_value: 0, max_out_value: 1}]}
+  - !<ColorSpace>
+    name: "rmax+rscale"
+    to_scene_reference: !<GroupTransform> {children: [!<RangeTransform> {max_in_value: 1.5, max_out_value: 1.5}, !<RangeTransform> {min_in_value: -0.1, max_in_value: 1.3, min_out_value: 0.2, max_out_value: 0.8}]}
+  - !<ColorSpace>
+    name: "cdl_id_asc"
+    to_scene_reference: !<CDLTransform> {slope: [1,1,1], style: asc}
+  - !<ColorSpace>
+    name: "cdl_id_noclamp"
+    to_scene_reference: !<CDLTransform> {slope: [1,1,1], style: noclamp}
+  - !<ColorSpace>
+    name: "cdl_sop_asc"
+    to_scene_reference: !<CDLTransform> {slope: [1.3,0.9,1.1], offset: [0.02,-0.05,0.1], power: [1.2,0.8,1.5], style: asc}
+  - !<ColorSpace>
+    name: "cdl_sop_noclamp"
+    to_scene_reference: !<CDLTransform> {slope: [1.3,0.9,1.1], offset: [0.02,-0.05,0.1], power: [1.2,0.8,1.5], style: noclamp}
+  - !<ColorSpace>
+    name: "cdl_sops_asc"
+    to_scene_reference: !<CDLTransform> {slope: [1.3,0.9,1.1], offset: [0.02,-0.05,0.1], power: [1.2,0.8,1.5], sat: 1.4, style: asc}
+  - !<ColorSpace>
+    name: "cdl_sops_noclamp"
+    to_scene_reference: !<CDLTransform> {slope: [1.3,0.9,1.1], offset: [0.02,-0.05,0.1], power: [1.2,0.8,1.5], sat: 1.4, style: noclamp}
+  - !<ColorSpace>
+    name: "cdl_nopow_asc"
+    to_scene_reference: !<CDLTransform> {slope: [1.3,0.9,1.1], offset: [0.02,-0.05,0.1], sat: 0.6, style: asc}
+  - !<ColorSpace>
+    name: "cdl_nopow_noclamp"
+    to_scene_reference: !<CDLTransform> {slope: [1.3,0.9,1.1], offset: [0.02,-0.05,0.1], sat: 0.6, style: noclamp}
+  - !<ColorSpace>
+    name: "cdl_nosat_asc"
+    to_scene_reference: !<CDLTransform> {slope: [1.3,0.9,1.1], offset: [0.02,-0.05,0.1], style: asc}
+  - !<ColorSpace>
+    name: "cdl_nosat_noclamp"
+    to_scene_reference: !<CDLTransform> {slope: [1.3,0.9,1.1], offset: [0.02,-0.05,0.1], style: noclamp}
+  - !<ColorSpace>
+    name: "cdl_sat0_asc"
+    to_scene_reference: !<CDLTransform> {sat: 0.3, style: asc}
+  - !<ColorSpace>
+    name: "cdl_sat0_noclamp"
+    to_scene_reference: !<CDLTransform> {sat: 0.3, style: noclamp}
+  - !<ColorSpace>
+    name: "cdl_default"
+    to_scene_reference: !<CDLTransform> {slope: [1.3,0.9,1.1], offset: [0.02,-0.05,0.1], power: [1.2,0.8,1.5], sat: 1.4}
+  - !<ColorSpace>
+    name: "cdl_rt"
+    to_scene_reference: !<GroupTransform> {children: [!<CDLTransform> {slope: [1.3,0.9,1.1], offset: [0.02,-0.05,0.1], power: [1.2,0.8,1.5], sat: 1.4, style: asc}, !<CDLTransform> {slope: [1.3,0.9,1.1], offset: [0.02,-0.05,0.1], power: [1.2,0.8,1.5], sat: 1.4, style: asc, direction: inverse}]}
+  - !<ColorSpace>
+    name: "ff_ACES_RedMod03"
+    to_scene_reference: !<FixedFunctionTransform> {style: ACES_RedMod03}
+  - !<ColorSpace>
+    name: "ff_ACES_RedMod10"
+    to_scene_reference: !<FixedFunctionTransform> {style: ACES_RedMod10}
+  - !<ColorSpace>
+    name: "ff_ACES_Glow03"
+    to_scene_reference: !<FixedFunctionTransform> {style: ACES_Glow03}
+  - !<ColorSpace>
+    name: "ff_ACES_Glow10"
+    to_scene_reference: !<FixedFunctionTransform> {style: ACES_Glow10}
+  - !<ColorSpace>
+    name: "ff_ACES_DarkToDim10"
+    to_scene_reference: !<FixedFunctionTransform> {style: ACES_DarkToDim10}
+  - !<ColorSpace>
+    name: "ff_ACES_GamutComp13"
+    to_scene_reference: !<FixedFunctionTransform> {style: ACES_GamutComp13, params: [1.147, 1.264, 1.312, 0.815, 0.803, 0.88, 1.2]}
+  - !<ColorSpace>
+    name: "ff_REC2100_Surround"
+    to_scene_reference: !<FixedFunctionTransform> {style: REC2100_Surround, params: [0.78]}
+  - !<ColorSpace>
+    name: "ff_RGB_TO_HSV"
+    to_scene_reference: !<FixedFunctionTransform> {style: RGB_TO_HSV}
+  - !<ColorSpace>
+    name: "ff_XYZ_TO_xyY"
+    to_scene_reference: !<FixedFunctionTransform> {style: XYZ_TO_xyY}
+  - !<ColorSpace>
+    name: "ff_XYZ_TO_uvY"
+    to_scene_reference: !<FixedFunctionTransform> {style: XYZ_TO_uvY}
+  - !<ColorSpace>
+    name: "ff_XYZ_TO_LUV"
+    to_scene_reference: !<FixedFunctionTransform> {style: XYZ_TO_LUV}
+  - !<ColorSpace>
+    name: "ff_Lin_TO_PQ"
+    to_scene_reference: !<FixedFunctionTransform> {style: Lin_TO_PQ}
+  - !<ColorSpace>
+    name: "ff_Lin_TO_GammaLog"
+    to_scene_reference: !<FixedFunctionTransform> {style: Lin_TO_GammaLog, params: [0.0, 0.25, 0.5, 1.0, 0.0, 2.718281828, 0.17883277, 0.807825590164, 1.0, -0.07116723]}
+  - !<ColorSpace>
+    name: "ff_Lin_TO_DoubleLog"
+    to_scene_reference: !<FixedFunctionTransform> {style: Lin_TO_DoubleLog, params: [10.0, -0.03, 0.15, -1.0, 1.0, -2.0, 0.5, 1.0, 1.0, 1.0, 0.0, 1.0, 0.0]}
+  - !<ColorSpace>
+    name: "ff_RGB_TO_HSY_LIN"
+    to_scene_reference: !<FixedFunctionTransform> {style: RGB_TO_HSY_LIN}
+  - !<ColorSpace>
+    name: "ff_RGB_TO_HSY_LOG"
+    to_scene_reference: !<FixedFunctionTransform> {style: RGB_TO_HSY_LOG}
+  - !<ColorSpace>
+    name: "ff_RGB_TO_HSY_VID"
+    to_scene_reference: !<FixedFunctionTransform> {style: RGB_TO_HSY_VID}
+  - !<ColorSpace>
+    name: "ec_video"
+    to_scene_reference: !<ExposureContrastTransform> {style: video, exposure: 0.7, contrast: 1.2, gamma: 1.1, pivot: 0.18}
+  - !<ColorSpace>
+    name: "ec1_video"
+    to_scene_reference: !<ExposureContrastTransform> {style: video, exposure: -1.3, contrast: 1, gamma: 1, pivot: 0.18}
+  - !<ColorSpace>
+    name: "ec0_video"
+    to_scene_reference: !<ExposureContrastTransform> {style: video, exposure: 0, contrast: 1, gamma: 1, pivot: 0.18}
+  - !<ColorSpace>
+    name: "ec_log"
+    to_scene_reference: !<ExposureContrastTransform> {style: log, exposure: 0.7, contrast: 1.2, gamma: 1.1, pivot: 0.18}
+  - !<ColorSpace>
+    name: "ec1_log"
+    to_scene_reference: !<ExposureContrastTransform> {style: log, exposure: -1.3, contrast: 1, gamma: 1, pivot: 0.18}
+  - !<ColorSpace>
+    name: "ec0_log"
+    to_scene_reference: !<ExposureContrastTransform> {style: log, exposure: 0, contrast: 1, gamma: 1, pivot: 0.18}
+  - !<ColorSpace>
+    name: "ec_linear"
+    to_scene_reference: !<ExposureContrastTransform> {style: linear, exposure: 0.7, contrast: 1.2, gamma: 1.1, pivot: 0.18}
+  - !<ColorSpace>
+    name: "ec1_linear"
+    to_scene_reference: !<ExposureContrastTransform> {style: linear, exposure: -1.3, contrast: 1, gamma: 1, pivot: 0.18}
+  - !<ColorSpace>
+    name: "ec0_linear"
+    to_scene_reference: !<ExposureContrastTransform> {style: linear, exposure: 0, contrast: 1, gamma: 1, pivot: 0.18}
+  - !<ColorSpace>
+    name: "ec_logstep"
+    to_scene_reference: !<ExposureContrastTransform> {style: log, exposure: 0.7, contrast: 1.2, gamma: 1.1, pivot: 0.18, log_exposure_step: 0.1, log_midway_gray: 0.4}
+  - !<ColorSpace>
+    name: "gp_log"
+    to_scene_reference: !<GradingPrimaryTransform> {style: log, brightness: {rgb: [1, 0.5, -0.5], master: 0.3}, contrast: {rgb: [1.1, 1, 0.9], master: 1.2}, gamma: {rgb: [1.1, 1, 0.9], master: 1.1}, saturation: 1.2, pivot: {contrast: -0.2, black: 0, white: 1}, clamp: {black: -0.2, white: 1.5}}
+  - !<ColorSpace>
+    name: "gp_lin"
+    to_scene_reference: !<GradingPrimaryTransform> {style: linear, offset: {rgb: [0.01, 0.02, -0.01], master: 0.005}, exposure: {rgb: [0.5, 0, -0.5], master: 0.2}, contrast: {rgb: [1.1, 1, 0.9], master: 1.2}, saturation: 0.8, pivot: {contrast: 0.18}}
+  - !<ColorSpace>
+    name: "gp_vid"
+    to_scene_reference: !<GradingPrimaryTransform> {style: video, lift: {rgb: [0.01, 0.02, -0.01], master: 0.005}, gamma: {rgb: [1.1, 1, 0.9], master: 1.1}, gain: {rgb: [1.1, 1, 0.9], master: 1.1}, offset: {rgb: [0.01, 0, 0], master: 0}, saturation: 0.8}
+  - !<ColorSpace>
+    name: "gc_log"
+    to_scene_reference: !<GradingRGBCurveTransform> {style: log, red: {control_points: [0, 0, 0.5, 0.6, 1, 1.1]}, master: {control_points: [0, 0.05, 0.4, 0.4, 1, 0.95]}}
+  - !<ColorSpace>
+    name: "gc_lin"
+    to_scene_reference: !<GradingRGBCurveTransform> {style: linear, red: {control_points: [-7, -6, 0, 0, 7, 7.5]}, blue: {control_points: [-7, -7, 0, 0.5, 7, 7]}}
+  - !<ColorSpace>
+    name: "bi_IDENTITY"
+    to_scene_reference: !<BuiltinTransform> {style: IDENTITY}
+  - !<ColorSpace>
+    name: "bi_UTILITY - ACES-AP0_to_CIE-XYZ-D65_BFD"
+    to_scene_reference: !<BuiltinTransform> {style: UTILITY - ACES-AP0_to_CIE-XYZ-D65_BFD}
+  - !<ColorSpace>
+    name: "bi_UTILITY - ACES-AP1_to_CIE-XYZ-D65_BFD"
+    to_scene_reference: !<BuiltinTransform> {style: UTILITY - ACES-AP1_to_CIE-XYZ-D65_BFD}
+  - !<ColorSpace>
+    name: "bi_UTILITY - ACES-AP1_to_LINEAR-REC709_BFD"
+    to_scene_reference: !<BuiltinTransform> {style: UTILITY - ACES-AP1_to_LINEAR-REC709_BFD}
+  - !<ColorSpace>
+    name: "bi_CURVE - ACEScct-LOG_to_LINEAR"
+    to_scene_reference: !<BuiltinTransform> {style: CURVE - ACEScct-LOG_to_LINEAR}
+  - !<ColorSpace>
+    name: "bi_ACEScct_to_ACES2065-1"
+    to_scene_reference: !<BuiltinTransform> {style: ACEScct_to_ACES2065-1}
+  - !<ColorSpace>
+    name: "bi_ACEScc_to_ACES2065-1"
+    to_scene_reference: !<BuiltinTransform> {style: ACEScc_to_ACES2065-1}
+  - !<ColorSpace>
+    name: "bi_ACEScg_to_ACES2065-1"
+    to_scene_reference: !<BuiltinTransform> {style: ACEScg_to_ACES2065-1}
+  - !<ColorSpace>
+    name: "bi_ACESproxy10i_to_ACES2065-1"
+    to_scene_reference: !<BuiltinTransform> {style: ACESproxy10i_to_ACES2065-1}
+  - !<ColorSpace>
+    name: "bi_ADX10_to_ACES2065-1"
+    to_scene_reference: !<BuiltinTransform> {style: ADX10_to_ACES2065-1}
+  - !<ColorSpace>
+    name: "bi_ADX16_to_ACES2065-1"
+    to_scene_reference: !<BuiltinTransform> {style: ADX16_to_ACES2065-1}
+  - !<ColorSpace>
+    name: "bi_ACES-LMT - BLUE_LIGHT_ARTIFACT_FIX"
+    to_scene_reference: !<BuiltinTransform> {style: ACES-LMT - BLUE_LIGHT_ARTIFACT_FIX}
+  - !<ColorSpace>
+    name: "bi_ACES-LMT - ACES 1.3 Reference Gamut Compression"
+    to_scene_reference: !<BuiltinTransform> {style: ACES-LMT - ACES 1.3 Reference Gamut Compression}
+  - !<ColorSpace>
+    name: "bi_ACES-OUTPUT - ACES2065-1_to_CIE-XYZ-D65 - SDR-VIDEO_1.0"
+    to_scene_reference: !<BuiltinTransform> {style: ACES-OUTPUT - ACES2065-1_to_CIE-XYZ-D65 - SDR-VIDEO_1.0}
+  - !<ColorSpace>
+    name: "bi_ACES-OUTPUT - ACES2065-1_to_CIE-XYZ-D65 - SDR-100nit-REC709_2.0"
+    to_scene_reference: !<BuiltinTransform> {style: ACES-OUTPUT - ACES2065-1_to_CIE-XYZ-D65 - SDR-100nit-REC709_2.0}
+  - !<ColorSpace>
+    name: "bi_APPLE_LOG_to_ACES2065-1"
+    to_scene_reference: !<BuiltinTransform> {style: APPLE_LOG_to_ACES2065-1}
+  - !<ColorSpace>
+    name: "bi_CURVE - APPLE_LOG_to_LINEAR"
+    to_scene_reference: !<BuiltinTransform> {style: CURVE - APPLE_LOG_to_LINEAR}
+  - !<ColorSpace>
+    name: "bi_ARRI_ALEXA-LOGC-EI800-AWG_to_ACES2065-1"
+    to_scene_reference: !<BuiltinTransform> {style: ARRI_ALEXA-LOGC-EI800-AWG_to_ACES2065-1}
+  - !<ColorSpace>
+    name: "bi_ARRI_LOGC4_to_ACES2065-1"
+    to_scene_reference: !<BuiltinTransform> {style: ARRI_LOGC4_to_ACES2065-1}
+  - !<ColorSpace>
+    name: "bi_CANON_CLOG2-CGAMUT_to_ACES2065-1"
+    to_scene_reference: !<BuiltinTransform> {style: CANON_CLOG2-CGAMUT_to_ACES2065-1}
+  - !<ColorSpace>
+    name: "bi_CURVE - CANON_CLOG2_to_LINEAR"
+    to_scene_reference: !<BuiltinTransform> {style: CURVE - CANON_CLOG2_to_LINEAR}
+  - !<ColorSpace>
+    name: "bi_CANON_CLOG3-CGAMUT_to_ACES2065-1"
+    to_scene_reference: !<BuiltinTransform> {style: CANON_CLOG3-CGAMUT_to_ACES2065-1}
+  - !<ColorSpace>
+    name: "bi_CURVE - CANON_CLOG3_to_LINEAR"
+    to_scene_reference: !<BuiltinTransform> {style: CURVE - CANON_CLOG3_to_LINEAR}
+  - !<ColorSpace>
+    name: "bi_PANASONIC_VLOG-VGAMUT_to_ACES2065-1"
+    to_scene_reference: !<BuiltinTransform> {style: PANASONIC_VLOG-VGAMUT_to_ACES2065-1}
+  - !<ColorSpace>
+    name: "bi_RED_REDLOGFILM-RWG_to_ACES2065-1"
+    to_scene_reference: !<BuiltinTransform> {style: RED_REDLOGFILM-RWG_to_ACES2065-1}
+  - !<ColorSpace>
+    name: "bi_RED_LOG3G10-RWG_to_ACES2065-1"
+    to_scene_reference: !<BuiltinTransform> {style: RED_LOG3G10-RWG_to_ACES2065-1}
+  - !<ColorSpace>
+    name: "bi_SONY_SLOG3-SGAMUT3_to_ACES2065-1"
+    to_scene_reference: !<BuiltinTransform> {style: SONY_SLOG3-SGAMUT3_to_ACES2065-1}
+  - !<ColorSpace>
+    name: "bi_SONY_SLOG3-SGAMUT3.CINE_to_ACES2065-1"
+    to_scene_reference: !<BuiltinTransform> {style: SONY_SLOG3-SGAMUT3.CINE_to_ACES2065-1}
+  - !<ColorSpace>
+    name: "bi_SONY_SLOG3-SGAMUT3-VENICE_to_ACES2065-1"
+    to_scene_reference: !<BuiltinTransform> {style: SONY_SLOG3-SGAMUT3-VENICE_to_ACES2065-1}
+  - !<ColorSpace>
+    name: "bi_SONY_SLOG3-SGAMUT3.CINE-VENICE_to_ACES2065-1"
+    to_scene_reference: !<BuiltinTransform> {style: SONY_SLOG3-SGAMUT3.CINE-VENICE_to_ACES2065-1}
+  - !<ColorSpace>
+    name: "bi_DISPLAY - CIE-XYZ-D65_to_REC.1886-REC.709"
+    to_scene_reference: !<BuiltinTransform> {style: DISPLAY - CIE-XYZ-D65_to_REC.1886-REC.709}
+  - !<ColorSpace>
+    name: "bi_DISPLAY - CIE-XYZ-D65_to_REC.1886-REC.2020"
+    to_scene_reference: !<BuiltinTransform> {style: DISPLAY - CIE-XYZ-D65_to_REC.1886-REC.2020}
+  - !<ColorSpace>
+    name: "bi_DISPLAY - CIE-XYZ-D65_to_G2.2-REC.709"
+    to_scene_reference: !<BuiltinTransform> {style: DISPLAY - CIE-XYZ-D65_to_G2.2-REC.709}
+  - !<ColorSpace>
+    name: "bi_DISPLAY - CIE-XYZ-D65_to_sRGB"
+    to_scene_reference: !<BuiltinTransform> {style: DISPLAY - CIE-XYZ-D65_to_sRGB}
+  - !<ColorSpace>
+    name: "bi_DISPLAY - CIE-XYZ-D65_to_G2.6-P3-DCI-BFD"
+    to_scene_reference: !<BuiltinTransform> {style: DISPLAY - CIE-XYZ-D65_to_G2.6-P3-DCI-BFD}
+  - !<ColorSpace>
+    name: "bi_DISPLAY - CIE-XYZ-D65_to_G2.6-P3-D65"
+    to_scene_reference: !<BuiltinTransform> {style: DISPLAY - CIE-XYZ-D65_to_G2.6-P3-D65}
+  - !<ColorSpace>
+    name: "bi_DISPLAY - CIE-XYZ-D65_to_G2.6-P3-D60-BFD"
+    to_scene_reference: !<BuiltinTransform> {style: DISPLAY - CIE-XYZ-D65_to_G2.6-P3-D60-BFD}
+  - !<ColorSpace>
+    name: "bi_DISPLAY - CIE-XYZ-D65_to_DCDM-D65"
+    to_scene_reference: !<BuiltinTransform> {style: DISPLAY - CIE-XYZ-D65_to_DCDM-D65}
+  - !<ColorSpace>
+    name: "bi_DISPLAY - CIE-XYZ-D65_to_DisplayP3"
+    to_scene_reference: !<BuiltinTransform> {style: DISPLAY - CIE-XYZ-D65_to_DisplayP3}
+  - !<ColorSpace>
+    name: "bi_DISPLAY - CIE-XYZ-D65_to_DisplayP3-HDR"
+    to_scene_reference: !<BuiltinTransform> {style: DISPLAY - CIE-XYZ-D65_to_DisplayP3-HDR}
+  - !<ColorSpace>
+    name: "bi_CURVE - ST-2084_to_LINEAR"
+    to_scene_reference: !<BuiltinTransform> {style: CURVE - ST-2084_to_LINEAR}
+  - !<ColorSpace>
+    name: "bi_CURVE - LINEAR_to_ST-2084"
+    to_scene_reference: !<BuiltinTransform> {style: CURVE - LINEAR_to_ST-2084}
+  - !<ColorSpace>
+    name: "bi_DISPLAY - CIE-XYZ-D65_to_REC.2100-PQ"
+    to_scene_reference: !<BuiltinTransform> {style: DISPLAY - CIE-XYZ-D65_to_REC.2100-PQ}
+  - !<ColorSpace>
+    name: "bi_DISPLAY - CIE-XYZ-D65_to_ST2084-P3-D65"
+    to_scene_reference: !<BuiltinTransform> {style: DISPLAY - CIE-XYZ-D65_to_ST2084-P3-D65}
+  - !<ColorSpace>
+    name: "bi_DISPLAY - CIE-XYZ-D65_to_ST2084-DCDM-D65"
+    to_scene_reference: !<BuiltinTransform> {style: DISPLAY - CIE-XYZ-D65_to_ST2084-DCDM-D65}
+  - !<ColorSpace>
+    name: "bi_CURVE - HLG-OETF-INVERSE"
+    to_scene_reference: !<BuiltinTransform> {style: CURVE - HLG-OETF-INVERSE}
+  - !<ColorSpace>
+    name: "bi_CURVE - HLG-OETF"
+    to_scene_reference: !<BuiltinTransform> {style: CURVE - HLG-OETF}
+  - !<ColorSpace>
+    name: "bi_DISPLAY - CIE-XYZ-D65_to_REC.2100-HLG-1000nit"
+    to_scene_reference: !<BuiltinTransform> {style: DISPLAY - CIE-XYZ-D65_to_REC.2100-HLG-1000nit}
+  - !<ColorSpace>
+    name: "file_look.spi3d"
+    to_scene_reference: !<FileTransform> {src: look.spi3d}
+  - !<ColorSpace>
+    name: "file_look.spi3d_tetrahedral"
+    to_scene_reference: !<FileTransform> {src: look.spi3d, interpolation: tetrahedral}
+  - !<ColorSpace>
+    name: "file_look.cube"
+    to_scene_reference: !<FileTransform> {src: look.cube}
+  - !<ColorSpace>
+    name: "file_look.cube_linear"
+    to_scene_reference: !<FileTransform> {src: look.cube, interpolation: linear}
+  - !<ColorSpace>
+    name: "file_look.cube_nearest"
+    to_scene_reference: !<FileTransform> {src: look.cube, interpolation: nearest}
+  - !<ColorSpace>
+    name: "file_look.cube_tetrahedral"
+    to_scene_reference: !<FileTransform> {src: look.cube, interpolation: tetrahedral}
+  - !<ColorSpace>
+    name: "file_look.cube_best"
+    to_scene_reference: !<FileTransform> {src: look.cube, interpolation: best}
+  - !<ColorSpace>
+    name: "file_shaped.cube"
+    to_scene_reference: !<FileTransform> {src: shaped.cube}
+  - !<ColorSpace>
+    name: "file_shaped.cube_tetrahedral"
+    to_scene_reference: !<FileTransform> {src: shaped.cube, interpolation: tetrahedral}
+  - !<ColorSpace>
+    name: "file_iridas.cube"
+    to_scene_reference: !<FileTransform> {src: iridas.cube}
+  - !<ColorSpace>
+    name: "file_iridas.cube_tetrahedral"
+    to_scene_reference: !<FileTransform> {src: iridas.cube, interpolation: tetrahedral}
+  - !<ColorSpace>
+    name: "file_flame.3dl"
+    to_scene_reference: !<FileTransform> {src: flame.3dl}
+  - !<ColorSpace>
+    name: "file_flame.3dl_tetrahedral"
+    to_scene_reference: !<FileTransform> {src: flame.3dl, interpolation: tetrahedral}
+  - !<ColorSpace>
+    name: "file_look.csp"
+    to_scene_reference: !<FileTransform> {src: look.csp}
+  - !<ColorSpace>
+    name: "file_look.csp_tetrahedral"
+    to_scene_reference: !<FileTransform> {src: look.csp, interpolation: tetrahedral}
+  - !<ColorSpace>
+    name: "file_shaped.csp"
+    to_scene_reference: !<FileTransform> {src: shaped.csp}
+  - !<ColorSpace>
+    name: "file_shaped.csp_tetrahedral"
+    to_scene_reference: !<FileTransform> {src: shaped.csp, interpolation: tetrahedral}
+  - !<ColorSpace>
+    name: "file_look_h.lut"
+    to_scene_reference: !<FileTransform> {src: look_h.lut}
+  - !<ColorSpace>
+    name: "file_look_h.lut_tetrahedral"
+    to_scene_reference: !<FileTransform> {src: look_h.lut, interpolation: tetrahedral}
+  - !<ColorSpace>
+    name: "file_shaped_h.lut"
+    to_scene_reference: !<FileTransform> {src: shaped_h.lut}
+  - !<ColorSpace>
+    name: "file_shaped_h.lut_tetrahedral"
+    to_scene_reference: !<FileTransform> {src: shaped_h.lut, interpolation: tetrahedral}
+  - !<ColorSpace>
+    name: "file_look.itx"
+    to_scene_reference: !<FileTransform> {src: look.itx}
+  - !<ColorSpace>
+    name: "file_look.itx_tetrahedral"
+    to_scene_reference: !<FileTransform> {src: look.itx, interpolation: tetrahedral}
+  - !<ColorSpace>
+    name: "file_m.spimtx"
+    to_scene_reference: !<FileTransform> {src: m.spimtx}
+  - !<ColorSpace>
+    name: "file_domain.cube"
+    to_scene_reference: !<FileTransform> {src: domain.cube}
+  - !<ColorSpace>
+    name: "file_domain.cube_tetrahedral"
+    to_scene_reference: !<FileTransform> {src: domain.cube, interpolation: tetrahedral}
+  - !<ColorSpace>
+    name: "file_one.cube"
+    to_scene_reference: !<FileTransform> {src: one.cube}
+  - !<ColorSpace>
+    name: "file_onetwo.cube"
+    to_scene_reference: !<FileTransform> {src: onetwo.cube}
+  - !<ColorSpace>
+    name: "file_onetwo.cube_tetrahedral"
+    to_scene_reference: !<FileTransform> {src: onetwo.cube, interpolation: tetrahedral}
+  - !<ColorSpace>
+    name: "file_look.vf"
+    to_scene_reference: !<FileTransform> {src: look.vf}
+  - !<ColorSpace>
+    name: "file_look.vf_tetrahedral"
+    to_scene_reference: !<FileTransform> {src: look.vf, interpolation: tetrahedral}
+  - !<ColorSpace>
+    name: "file_look.m3d"
+    to_scene_reference: !<FileTransform> {src: look.m3d}
+  - !<ColorSpace>
+    name: "file_look.m3d_tetrahedral"
+    to_scene_reference: !<FileTransform> {src: look.m3d, interpolation: tetrahedral}
+  - !<ColorSpace>
+    name: "file_look.mga"
+    to_scene_reference: !<FileTransform> {src: look.mga}
+  - !<ColorSpace>
+    name: "file_look.look"
+    to_scene_reference: !<FileTransform> {src: look.look}
+  - !<ColorSpace>
+    name: "file_look.look_tetrahedral"
+    to_scene_reference: !<FileTransform> {src: look.look, interpolation: tetrahedral}
+  - !<ColorSpace>
+    name: "file_gr.cc"
+    to_scene_reference: !<FileTransform> {src: gr.cc}
+  - !<ColorSpace>
+    name: "file_gr.cc_cdl_styleasc"
+    to_scene_reference: !<FileTransform> {src: gr.cc, cdl_style: asc}
+  - !<ColorSpace>
+    name: "file_gr.ccc"
+    to_scene_reference: !<FileTransform> {src: gr.ccc}
+  - !<ColorSpace>
+    name: "file_gr.ccc_cccidtwo"
+    to_scene_reference: !<FileTransform> {src: gr.ccc, cccid: two}
+  - !<ColorSpace>
+    name: "file_gr.ccc_cccid1"
+    to_scene_reference: !<FileTransform> {src: gr.ccc, cccid: 1}
+  - !<ColorSpace>
+    name: "file_gr.ccc_cccidtwo_cdl_styleasc"
+    to_scene_reference: !<FileTransform> {src: gr.ccc, cccid: two, cdl_style: asc}
+  - !<ColorSpace>
+    name: "file_gr.cdl"
+    to_scene_reference: !<FileTransform> {src: gr.cdl}
+  - !<ColorSpace>
+    name: "file_gr.cdl_cccidtwo"
+    to_scene_reference: !<FileTransform> {src: gr.cdl, cccid: two}
+  - !<ColorSpace>
+    name: "file_gr.cdl_cccid1"
+    to_scene_reference: !<FileTransform> {src: gr.cdl, cccid: 1}
+  - !<ColorSpace>
+    name: "file_gr.cdl_cccidtwo_cdl_styleasc"
+    to_scene_reference: !<FileTransform> {src: gr.cdl, cccid: two, cdl_style: asc}
+  - !<ColorSpace>
+    name: "file_gpl.ctf"
+    to_scene_reference: !<FileTransform> {src: gpl.ctf}
+  - !<ColorSpace>
+    name: "file_l1.ctf"
+    to_scene_reference: !<FileTransform> {src: l1.ctf}
+  - !<ColorSpace>
+    name: "file_l1_rt.ctf"
+    to_scene_reference: !<FileTransform> {src: l1_rt.ctf}
+  - !<ColorSpace>
+    name: "file_l1_tr.ctf"
+    to_scene_reference: !<FileTransform> {src: l1_tr.ctf}
+  - !<ColorSpace>
+    name: "file_l1d.ctf"
+    to_scene_reference: !<FileTransform> {src: l1d.ctf}
+  - !<ColorSpace>
+    name: "file_l1d_rt.ctf"
+    to_scene_reference: !<FileTransform> {src: l1d_rt.ctf}
+  - !<ColorSpace>
+    name: "file_l1d_tr.ctf"
+    to_scene_reference: !<FileTransform> {src: l1d_tr.ctf}
+  - !<ColorSpace>
+    name: "file_l1down.ctf"
+    to_scene_reference: !<FileTransform> {src: l1down.ctf}
+  - !<ColorSpace>
+    name: "file_l1down_rt.ctf"
+    to_scene_reference: !<FileTransform> {src: l1down_rt.ctf}
+  - !<ColorSpace>
+    name: "file_l1down_tr.ctf"
+    to_scene_reference: !<FileTransform> {src: l1down_tr.ctf}
+  - !<ColorSpace>
+    name: "file_l1flat.ctf"
+    to_scene_reference: !<FileTransform> {src: l1flat.ctf}
+  - !<ColorSpace>
+    name: "file_l1flat_rt.ctf"
+    to_scene_reference: !<FileTransform> {src: l1flat_rt.ctf}
+  - !<ColorSpace>
+    name: "file_l1flat_tr.ctf"
+    to_scene_reference: !<FileTransform> {src: l1flat_tr.ctf}
+  - !<ColorSpace>
+    name: "file_l1back.ctf"
+    to_scene_reference: !<FileTransform> {src: l1back.ctf}
+  - !<ColorSpace>
+    name: "file_l3.ctf"
+    to_scene_reference: !<FileTransform> {src: l3.ctf}
+  - !<ColorSpace>
+    name: "file_l3_rt.ctf"
+    to_scene_reference: !<FileTransform> {src: l3_rt.ctf}
+  - !<ColorSpace>
+    name: "file_l3_tr.ctf"
+    to_scene_reference: !<FileTransform> {src: l3_tr.ctf}
+  - !<ColorSpace>
+    name: "file_l1_l1.ctf"
+    to_scene_reference: !<FileTransform> {src: l1_l1.ctf}
+  - !<ColorSpace>
+    name: "file_l1inv_l1flat.ctf"
+    to_scene_reference: !<FileTransform> {src: l1inv_l1flat.ctf}
+  - !<ColorSpace>
+    name: "file_l1inv_l1downinv.ctf"
+    to_scene_reference: !<FileTransform> {src: l1inv_l1downinv.ctf}
+  - !<ColorSpace>
+    name: "file_l1flat_l1inv.ctf"
+    to_scene_reference: !<FileTransform> {src: l1flat_l1inv.ctf}
+  - !<ColorSpace>
+    name: "file_r_l3.ctf"
+    to_scene_reference: !<FileTransform> {src: r_l3.ctf}
+  - !<ColorSpace>
+    name: "file_l1.clf"
+    to_scene_reference: !<FileTransform> {src: l1.clf}
+  - !<ColorSpace>
+    name: "file_mix.clf"
+    to_scene_reference: !<FileTransform> {src: mix.clf}
+  - !<ColorSpace>
+    name: "file_ec_linear.ctf"
+    to_scene_reference: !<FileTransform> {src: ec_linear.ctf}
+  - !<ColorSpace>
+    name: "file_ec_video.ctf"
+    to_scene_reference: !<FileTransform> {src: ec_video.ctf}
+  - !<ColorSpace>
+    name: "file_ec_logarithmic.ctf"
+    to_scene_reference: !<FileTransform> {src: ec_logarithmic.ctf}
+  - !<ColorSpace>
+    name: "file_gp.ctf"
+    to_scene_reference: !<FileTransform> {src: gp.ctf}
+  - !<ColorSpace>
+    name: "file_gc.ctf"
+    to_scene_reference: !<FileTransform> {src: gc.ctf}
+  - !<ColorSpace>
+    name: "file_cineon.ctf"
+    to_scene_reference: !<FileTransform> {src: cineon.ctf}
+  - !<ColorSpace>
+    name: "file_gam.ctf"
+    to_scene_reference: !<FileTransform> {src: gam.ctf}
+  - !<ColorSpace>
+    name: "file_ref.ctf"
+    to_scene_reference: !<FileTransform> {src: ref.ctf}
+  - !<ColorSpace>
+    name: "file_in_trilinear.clf"
+    to_scene_reference: !<FileTransform> {src: in_trilinear.clf}
+  - !<ColorSpace>
+    name: "file_in_trilinear.clf_tetrahedral"
+    to_scene_reference: !<FileTransform> {src: in_trilinear.clf, interpolation: tetrahedral}
+  - !<ColorSpace>
+    name: "file_in_tetrahedral.clf"
+    to_scene_reference: !<FileTransform> {src: in_tetrahedral.clf}
+  - !<ColorSpace>
+    name: "file_in_tetrahedral.clf_tetrahedral"
+    to_scene_reference: !<FileTransform> {src: in_tetrahedral.clf, interpolation: tetrahedral}
+  - !<ColorSpace>
+    name: "file_none.clf"
+    to_scene_reference: !<FileTransform> {src: none.clf}
+  - !<ColorSpace>
+    name: "file_none.clf_tetrahedral"
+    to_scene_reference: !<FileTransform> {src: none.clf, interpolation: tetrahedral}
+  - !<ColorSpace>
+    name: "file_im.ctf"
+    to_scene_reference: !<FileTransform> {src: im.ctf}
+  - !<ColorSpace>
+    name: "file_look.txt"
+    to_scene_reference: !<FileTransform> {src: look.txt}
+  - !<ColorSpace>
+    name: "file_look.txt_tetrahedral"
+    to_scene_reference: !<FileTransform> {src: look.txt, interpolation: tetrahedral}
+  - !<ColorSpace>
+    name: "file_one_h2.lut"
+    to_scene_reference: !<FileTransform> {src: one_h2.lut}
+  - !<ColorSpace>
+    name: "file_p0.icc"
+    to_scene_reference: !<FileTransform> {src: p0.icc}
+  - !<ColorSpace>
+    name: "file_p1.icc"
+    to_scene_reference: !<FileTransform> {src: p1.icc}
+  - !<ColorSpace>
+    name: "file_p2.icc"
+    to_scene_reference: !<FileTransform> {src: p2.icc}
+  - !<ColorSpace>
+    name: "file_p3.icc"
+    to_scene_reference: !<FileTransform> {src: p3.icc}
+  - !<ColorSpace>
+    name: "file_p4.icc"
+    to_scene_reference: !<FileTransform> {src: p4.icc}
+  - !<ColorSpace>
+    name: "file_c1.icc"
+    to_scene_reference: !<FileTransform> {src: c1.icc}
+  - !<ColorSpace>
+    name: "file_small.spi1d"
+    to_scene_reference: !<FileTransform> {src: small.spi1d}
+  - !<ColorSpace>
+    name: "file_small.cub"
+    to_scene_reference: !<FileTransform> {src: small.cub}
+  - !<ColorSpace>
+    name: "file_old.lut"
+    to_scene_reference: !<FileTransform> {src: old.lut}
+  - !<ColorSpace>
+    name: "file_3to10.lut"
+    to_scene_reference: !<FileTransform> {src: 3to10.lut}
+  - !<ColorSpace>
+    name: "file_small_h.lut"
+    to_scene_reference: !<FileTransform> {src: small_h.lut}
+  - !<ColorSpace>
+    name: "gt_log_up"
+    to_scene_reference: !<GradingToneTransform> {style: log, blacks: {rgb: [1.2, 1, 0.8], master: 1.3, start: 0.4, width: 0.4}, shadows: {rgb: [0.8, 1, 1.3], master: 1.2, start: 0.5, pivot: 0}, midtones: {rgb: [1.3, 0.7, 1], master: 1.2, center: 0.4, width: 0.6}, highlights: {rgb: [1.4, 1, 0.8], master: 1.2, start: 0.3, pivot: 1}, whites: {rgb: [1.3, 1, 0.8], master: 1.2, start: 0.4, width: 0.5}, s_contrast: 1.4}
+  - !<ColorSpace>
+    name: "gt_log_down"
+    to_scene_reference: !<GradingToneTransform> {style: log, blacks: {rgb: [1, 1.4, 0.3], master: 0.7, start: 0.4, width: 0.4}, shadows: {rgb: [1, 1.2, 0.6], master: 0.7, start: 0.5, pivot: 0}, midtones: {rgb: [1, 1.2, 0.4], master: 0.7, center: 0.4, width: 0.6}, highlights: {rgb: [1, 0.4, 1.3], master: 0.7, start: 0.3, pivot: 1}, whites: {rgb: [1, 0.4, 1.3], master: 0.7, start: 0.4, width: 0.5}, s_contrast: 0.6}
+  - !<ColorSpace>
+    name: "hc_log"
+    to_scene_reference: !<GradingHueCurveTransform> {style: log, hue_hue: {control_points: [0, 0.05, 0.3, 0.27, 0.7, 0.75]}, hue_sat: {control_points: [0.1, 1.2, 0.4, 0.7, 0.8, 1.3]}, hue_lum: {control_points: [0, 1.1, 0.5, 0.8], slopes: [0.3, -0.4]}, lum_sat: {control_points: [0, 1.2, 0.5, 1, 1, 0.8]}, sat_sat: {control_points: [0, 0, 0.3, 0.4, 1, 0.95]}, lum_lum: {control_points: [0, 0.02, 0.4, 0.45, 1, 0.97]}, sat_lum: {control_points: [0, 1, 0.5, 0.9, 1, 1.2]}, hue_fx: {control_points: [0.05, 0.03, 0.45, -0.05, 0.8, 0.02]}}
+  - !<ColorSpace>
+    name: "hc_log_none"
+    to_scene_reference: !<GradingHueCurveTransform> {style: log, hue_sat: {control_points: [0.1, 1.2, 0.4, 0.7, 0.8, 1.3]}, sat_sat: {control_points: [0, 0, 0.3, 0.4, 1, 0.95]}, hsy_transform: none}
+  - !<ColorSpace>
+    name: "gt_lin_up"
+    to_scene_reference: !<GradingToneTransform> {style: linear, blacks: {rgb: [1.2, 1, 0.8], master: 1.3, start: 0, width: 4}, shadows: {rgb: [0.8, 1, 1.3], master: 1.2, start: 2, pivot: -7}, midtones: {rgb: [1.3, 0.7, 1], master: 1.2, center: 0, width: 8}, highlights: {rgb: [1.4, 1, 0.8], master: 1.2, start: -2, pivot: 9}, whites: {rgb: [1.3, 1, 0.8], master: 1.2, start: 0, width: 8}, s_contrast: 1.4}
+  - !<ColorSpace>
+    name: "gt_lin_down"
+    to_scene_reference: !<GradingToneTransform> {style: linear, blacks: {rgb: [1, 1.4, 0.3], master: 0.7, start: 0, width: 4}, shadows: {rgb: [1, 1.2, 0.6], master: 0.7, start: 2, pivot: -7}, midtones: {rgb: [1, 1.2, 0.4], master: 0.7, center: 0, width: 8}, highlights: {rgb: [1, 0.4, 1.3], master: 0.7, start: -2, pivot: 9}, whites: {rgb: [1, 0.4, 1.3], master: 0.7, start: 0, width: 8}, s_contrast: 0.6}
+  - !<ColorSpace>
+    name: "hc_lin"
+    to_scene_reference: !<GradingHueCurveTransform> {style: linear, hue_hue: {control_points: [0, 0.05, 0.3, 0.27, 0.7, 0.75]}, hue_sat: {control_points: [0.1, 1.2, 0.4, 0.7, 0.8, 1.3]}, hue_lum: {control_points: [0, 1.1, 0.5, 0.8], slopes: [0.3, -0.4]}, lum_sat: {control_points: [-7, 1.2, 0, 1, 7, 0.8]}, sat_sat: {control_points: [0, 0, 0.3, 0.4, 1, 0.95]}, lum_lum: {control_points: [-7, -6.5, 0, 0.3, 7, 7.2]}, sat_lum: {control_points: [0, 1, 0.5, 0.9, 1, 1.2]}, hue_fx: {control_points: [0.05, 0.03, 0.45, -0.05, 0.8, 0.02]}}
+  - !<ColorSpace>
+    name: "hc_lin_none"
+    to_scene_reference: !<GradingHueCurveTransform> {style: linear, hue_sat: {control_points: [0.1, 1.2, 0.4, 0.7, 0.8, 1.3]}, sat_sat: {control_points: [0, 0, 0.3, 0.4, 1, 0.95]}, hsy_transform: none}
+  - !<ColorSpace>
+    name: "gt_vid_up"
+    to_scene_reference: !<GradingToneTransform> {style: video, blacks: {rgb: [1.2, 1, 0.8], master: 1.3, start: 0.4, width: 0.4}, shadows: {rgb: [0.8, 1, 1.3], master: 1.2, start: 0.6, pivot: 0}, midtones: {rgb: [1.3, 0.7, 1], master: 1.2, center: 0.4, width: 0.7}, highlights: {rgb: [1.4, 1, 0.8], master: 1.2, start: 0.2, pivot: 1}, whites: {rgb: [1.3, 1, 0.8], master: 1.2, start: 0.5, width: 0.5}, s_contrast: 1.4}
+  - !<ColorSpace>
+    name: "gt_vid_down"
+    to_scene_reference: !<GradingToneTransform> {style: video, blacks: {rgb: [1, 1.4, 0.3], master: 0.7, start: 0.4, width: 0.4}, shadows: {rgb: [1, 1.2, 0.6], master: 0.7, start: 0.6, pivot: 0}, midtones: {rgb: [1, 1.2, 0.4], master: 0.7, center: 0.4, width: 0.7}, highlights: {rgb: [1, 0.4, 1.3], master: 0.7, start: 0.2, pivot: 1}, whites: {rgb: [1, 0.4, 1.3], master: 0.7, start: 0.5, width: 0.5}, s_contrast: 0.6}
+  - !<ColorSpace>
+    name: "hc_vid"
+    to_scene_reference: !<GradingHueCurveTransform> {style: video, hue_hue: {control_points: [0, 0.05, 0.3, 0.27, 0.7, 0.75]}, hue_sat: {control_points: [0.1, 1.2, 0.4, 0.7, 0.8, 1.3]}, hue_lum: {control_points: [0, 1.1, 0.5, 0.8], slopes: [0.3, -0.4]}, lum_sat: {control_points: [0, 1.2, 0.5, 1, 1, 0.8]}, sat_sat: {control_points: [0, 0, 0.3, 0.4, 1, 0.95]}, lum_lum: {control_points: [0, 0.02, 0.4, 0.45, 1, 0.97]}, sat_lum: {control_points: [0, 1, 0.5, 0.9, 1, 1.2]}, hue_fx: {control_points: [0.05, 0.03, 0.45, -0.05, 0.8, 0.02]}}
+  - !<ColorSpace>
+    name: "hc_vid_none"
+    to_scene_reference: !<GradingHueCurveTransform> {style: video, hue_sat: {control_points: [0.1, 1.2, 0.4, 0.7, 0.8, 1.3]}, sat_sat: {control_points: [0, 0, 0.3, 0.4, 1, 0.95]}, hsy_transform: none}
+  - !<ColorSpace>
+    name: "file_gt.ctf"
+    to_scene_reference: !<FileTransform> {src: gt.ctf}
+  - !<ColorSpace>
+    name: "file_hc.ctf"
+    to_scene_reference: !<FileTransform> {src: hc.ctf}
+  - !<ColorSpace>
+    name: "hc_one_x"
+    to_scene_reference: !<GradingHueCurveTransform> {style: log, hue_sat: {control_points: [0.3, 1.2, 0.3, 0.8]}}
+  - !<ColorSpace>
+    name: "hc_one_x_all"
+    to_scene_reference: !<GradingHueCurveTransform> {style: linear, hue_hue: {control_points: [0.4, 0.3, 0.4, 0.4, 0.4, 0.5]}, hue_sat: {control_points: [0.3, 1.2, 0.3, 1, 0.3, 0.8]}, hue_lum: {control_points: [0, 0.9, 0, 1.1]}, lum_sat: {control_points: [1, 1.2, 1, 0.8]}, sat_sat: {control_points: [0.5, 0.4, 0.5, 0.6]}, lum_lum: {control_points: [0, -0.5, 0, 0.5]}, sat_lum: {control_points: [0.3, 1.1, 0.3, 0.9, 0.3, 1.2]}, hue_fx: {control_points: [0.7, 0.05, 0.7, -0.05]}}
+  - !<ColorSpace>
+    name: "hc_steps"
+    to_scene_reference: !<GradingHueCurveTransform> {style: video, hue_hue: {control_points: [0, 0, 0.3, 0.2, 0.3, 0.4, 0.8, 0.8]}, hue_sat: {control_points: [0.1, 1.2, 0.4, 0.7, 0.4, 1.3, 0.8, 1]}, lum_sat: {control_points: [0, 1, 0.5, 0.7, 0.5, 1.1, 0.5, 1.3, 1, 1]}, sat_sat: {control_points: [0, 0, 0.3, 0.2, 0.3, 0.5, 1, 1]}, lum_lum: {control_points: [0, 0, 0, 0.1, 0.5, 0.5, 1, 0.9, 1, 1]}, hue_fx: {control_points: [0, 0.05, 0.5, -0.05, 0.5, 0.05]}}
+  - !<ColorSpace>
+    name: "hc_wide"
+    to_scene_reference: !<GradingHueCurveTransform> {style: log, hue_sat: {control_points: [0, 1.2, 2.5, 0.7]}}
+  - !<ColorSpace>
+    name: "gc_one_x"
+    to_scene_reference: !<GradingRGBCurveTransform> {style: log, red: {control_points: [0.3, 0.2, 0.3, 0.6]}, green: {control_points: [0.5, 0.1, 0.5, 0.4, 0.5, 0.9]}, master: {control_points: [0, 0, 0.4, 0.3, 0.4, 0.5, 1, 1]}}
+  - !<ColorSpace>
+    name: "gc_one_x_lin"
+    to_scene_reference: !<GradingRGBCurveTransform> {style: linear, green: {control_points: [0, -1, 0, 1]}, blue: {control_points: [-7, -7, -1, -2, -1, 0, -1, 1, 7, 7]}}
+  - !<ColorSpace>
+    name: "gt_step"
+    to_scene_reference: !<GradingToneTransform> {style: log, s_contrast: 1.0000001}
+  - !<ColorSpace>
+    name: "gt_nan"
+    to_scene_reference: !<GradingToneTransform> {style: log, blacks: {rgb: [.nan, 1.2, 1], master: 1, start: 0.4, width: 0.4}, shadows: {rgb: [1, .nan, 1], master: 1, start: 0.5, pivot: 0}, whites: {rgb: [0.8, 1, .nan], master: 1, start: 0.4, width: 0.5}}
+  - !<ColorSpace>
+    name: "gt_nan_start"
+    to_scene_reference: !<GradingToneTransform> {style: video, highlights: {rgb: [1.2, 1, 1], master: 1, start: .nan, pivot: 1}}
+  - !<ColorSpace>
+    name: "file_gc_slopes_first.ctf"
+    to_scene_reference: !<FileTransform> {src: gc_slopes_first.ctf}

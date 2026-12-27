@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ProcessList version="2" id="gt">
+    <GradingTone inBitDepth="32f" outBitDepth="32f" style="logRev">
+        <Blacks rgb="1.1 1 0.9" master="1" start="0.4" width="0.4"/>
+        <Shadows rgb="1 1 1" master="1.2" start="0.5" pivot="0"/>
+        <Midtones rgb="1.2 1 0.9" master="1.1" center="0.4" width="0.6"/>
+        <Highlights rgb="1 1 1" master="0.8" start="0.3" pivot="1"/>
+        <Whites rgb="1 1.1 1" master="0.9" start="0.4" width="0.5"/>
+        <SContrast master="1.2"/>
+    </GradingTone>
+</ProcessList>

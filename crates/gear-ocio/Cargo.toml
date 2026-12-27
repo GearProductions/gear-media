@@ -1,0 +1,27 @@
+[package]
+name = "gear-ocio"
+description = "OpenColorIO in Rust: config parsing, transforms to op lists, CPU evaluation and a GPU op program"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+gear-aces.workspace = true
+anyhow.workspace = true
+half.workspace = true
+saphyr = "0.3"
+roxmltree = "0.21"
+regex = "1"
+# config archives (.ocioz)
+flate2 = "1"
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+naga = { version = "30", features = ["wgsl-in"] }
+wgpu.workspace = true
+pollster.workspace = true
+bytemuck.workspace = true
