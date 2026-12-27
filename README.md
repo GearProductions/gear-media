@@ -27,6 +27,21 @@ let program = Programs::single(&build::optimize(ops))?; // for the shader: `prog
 
 The shader reads a transform as data. A new view or config is a new buffer: nothing compiles again.
 
+## Why not the official library?
+
+[OpenColorIO](https://opencolorio.org) is the standard and stays the reference: the same configs, and answers checked against it.
+These crates only change what runs them.
+
+- **No C++.** The official library has to be built and shipped for each system, with the libraries it needs. This is a Cargo
+  dependency like any other.
+- **One shader, in WGSL.** OpenColorIO writes a new shader for each transform, in GLSL, HLSL, Metal or OSL. An app on
+  [wgpu](https://wgpu.rs) uses this one as it is, and changing the view compiles nothing.
+- **ACES 2.0 by itself.** An app that needs only the output transform takes `gear-aces`.
+
+The price: a new OpenColorIO version has to be followed by hand. If you do not need the shader,
+[opencolorio-rs](https://github.com/Pixel-Minions/OpenColorIO-rs) is a complete port in Rust, and the C++ library has bindings for
+other languages. To write configs, use one of those.
+
 ## Is it OpenColorIO?
 
 On the processor it gives the bits of OpenColorIO 2.6, but for a few transforms that differ by a few millionths. The
