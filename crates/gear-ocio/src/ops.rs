@@ -571,6 +571,13 @@ pub struct Lut3d {
     pub file_depth: BitDepth,
 }
 
+/// A LUT's values as OpenColorIO's processor takes them: NaN as 0, an infinity as the largest number.
+/// None when they are that already.
+pub(crate) fn finite(values: &[[f32; 3]]) -> Option<Vec<[f32; 3]>> {
+    let clean = |v: f32| if v.is_nan() { 0.0 } else { v.clamp(-f32::MAX, f32::MAX) };
+    (!values.iter().flatten().all(|v| v.is_finite())).then(|| values.iter().map(|v| v.map(clean)).collect())
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum EcStyle {
     Linear,

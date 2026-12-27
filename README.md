@@ -11,7 +11,7 @@ Pixels for the Gear apps, in pure Rust. One place for the code that more than on
 
 ```toml
 [dependencies]
-gear-ocio = { git = "https://github.com/GearProductions/gear-media", tag = "v0.1.0" }
+gear-ocio = { git = "https://github.com/GearProductions/gear-media", tag = "v0.1.1" }
 ```
 
 ```rust

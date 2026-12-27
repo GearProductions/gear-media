@@ -774,15 +774,10 @@ fn step(op: &Op) -> Result<Step> {
         Op::Lut1d(l) => {
             op.validate()?;
             let l = if l.inverse { Arc::new(crate::lut::fast_inverse(l)) } else { l.clone() };
-            // OpenColorIO cleans a 1D LUT's values (not a 3D one's)
-            if l.values.iter().flatten().all(|v| v.is_finite()) {
-                Step::Lut1(l)
-            } else {
-                let clean = |v: f32| if v.is_nan() { 0.0 } else { v.clamp(-f32::MAX, f32::MAX) };
-                let mut l = (*l).clone();
-                l.values.iter_mut().for_each(|v| *v = v.map(clean));
-                Step::Lut1(Arc::new(l))
-            }
+            Step::Lut1(match crate::ops::finite(&l.values) {
+                Some(values) => Arc::new(crate::ops::Lut1d { values, ..(*l).clone() }),
+                None => l,
+            })
         }
         Op::Lut3d(l) => {
             // (its indices are i32: past 1024 a side they could wrap)
@@ -797,7 +792,12 @@ fn step(op: &Op) -> Result<Step> {
             Step::Lut3(Lut3 {
                 n: l.n as i32,
                 tetrahedral: matches!(l.interp, Interp::Tetrahedral | Interp::Best),
-                values: l.values.iter().map(|v| [v[0], v[1], v[2], 0.0]).collect(),
+                values: crate::ops::finite(&l.values)
+                    .as_ref()
+                    .unwrap_or(&l.values)
+                    .iter()
+                    .map(|v| [v[0], v[1], v[2], 0.0])
+                    .collect(),
             })
         }
     })

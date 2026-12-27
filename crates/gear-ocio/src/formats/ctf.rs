@@ -112,10 +112,16 @@ fn child<'a>(n: Node<'a, 'a>, name: &str) -> Option<Node<'a, 'a>> {
     n.children().find(|c| c.is_element() && c.tag_name().name().eq_ignore_ascii_case(name))
 }
 
+/// A number, also as C writes one that is none: `nan(ind)`.
+fn number(s: &str) -> Option<f64> {
+    let t = s.trim_start_matches(['+', '-']).to_ascii_lowercase();
+    s.parse().ok().or_else(|| (t.starts_with("nan(") && t.ends_with(')')).then_some(f64::NAN))
+}
+
 fn numbers(s: &str) -> Result<Vec<f64>> {
     s.split(|c: char| c.is_whitespace() || c == ',')
         .filter(|t| !t.is_empty())
-        .map(|t| t.parse::<f64>().map_err(|_| anyhow!("number \"{t}\"")))
+        .map(|t| number(t).ok_or_else(|| anyhow!("number \"{t}\"")))
         .collect()
 }
 

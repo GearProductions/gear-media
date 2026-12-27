@@ -4,7 +4,7 @@
 use reference::{Pair, builtins, check};
 
 fn agrees(config: &str, every: usize) {
-    let pair = Pair::load(config).unwrap();
+    let pair = Pair::load(config).unwrap().unwrap();
     let r = check(&pair, every);
     assert!(r.cases > 100 && r.shaded > 50 && r.passed(), "{r:#?}");
 }

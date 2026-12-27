@@ -154,6 +154,7 @@ fn push_kind(ops: &mut Vec<Op>, cfg: &Config, t: &Transform, inverse: bool) -> R
         } => {
             let mut r = Range::new(*min_in, *max_in, *min_out, *max_out);
             r.clamp = *clamp;
+            r.validate()?;
             let r = if inv { r.inverse() } else { r };
             r.validate()?;
             if !r.clamp {
@@ -244,7 +245,7 @@ fn push_kind(ops: &mut Vec<Op>, cfg: &Config, t: &Transform, inverse: bool) -> R
                 ops.extend(file_ops.iter().cloned());
             }
         }
-        Kind::Allocation { lg2, vars } => allocation(ops, *lg2, vars, inv),
+        Kind::Allocation { lg2, vars } => allocation(ops, *lg2, vars, inv)?,
         Kind::ExposureContrast {
             style,
             exposure,
@@ -322,10 +323,14 @@ pub fn file(cfg: &Config, src: &str, args: &FileArgs) -> Result<Arc<Vec<Op>>> {
 }
 
 /// OCIO's AllocationOp: a fit of [min, max] to [0, 1], after a log2 for `lg2`.
-fn allocation(ops: &mut Vec<Op>, lg2: bool, vars: &[f64], inv: bool) {
+fn allocation(ops: &mut Vec<Op>, lg2: bool, vars: &[f64], inv: bool) -> Result<()> {
     let (mut lo, mut hi) = if lg2 { (-10.0, 6.0) } else { (0.0, 1.0) };
     if vars.len() >= 2 {
         (lo, hi) = (vars[0], vars[1]);
+    }
+    // (as OCIO: a difference within two steps of a 32-bit zero)
+    if ((hi - lo) as f32).abs().to_bits() <= 2 {
+        bail!("allocation from {lo} to {hi}");
     }
     let s = 1.0 / (hi - lo);
     let fit = Matrix::scale_offset([s, s, s, 1.0], [-lo * s, -lo * s, -lo * s, 0.0]);
@@ -345,6 +350,7 @@ fn allocation(ops: &mut Vec<Op>, lg2: bool, vars: &[f64], inv: bool) {
         ops.push(Op::Matrix(fit.inverse().unwrap()));
         ops.push(Op::Log(log));
     }
+    Ok(())
 }
 
 fn cs<'a>(cfg: &'a Config, name: &str) -> Result<&'a ColorSpace> {

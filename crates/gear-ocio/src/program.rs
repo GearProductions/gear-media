@@ -124,6 +124,13 @@ impl Programs {
                 } else {
                     orig.clone()
                 };
+                let resolved = match crate::ops::finite(&resolved.values) {
+                    Some(values) => Arc::new(Lut1d {
+                        values,
+                        ..(*resolved).clone()
+                    }),
+                    None => resolved,
+                };
                 if resolved.values.len() < 2 {
                     bail!("1D LUT with fewer than 2 entries");
                 }
@@ -158,6 +165,13 @@ impl Programs {
                     Arc::new(crate::lut3d_inv::fast_inverse(orig))
                 } else {
                     orig.clone()
+                };
+                let resolved = match crate::ops::finite(&resolved.values) {
+                    Some(values) => Arc::new(Lut3d {
+                        values,
+                        ..(*resolved).clone()
+                    }),
+                    None => resolved,
                 };
                 if resolved.n < 1 || resolved.values.len() != resolved.n * resolved.n * resolved.n {
                     bail!("3D LUT of {} entries for a size of {}", resolved.values.len(), resolved.n);
