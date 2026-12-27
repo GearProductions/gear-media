@@ -2,7 +2,7 @@
 //! the display's code values.
 //!
 //! Follows OpenColorIO 2.5's reader (`FileFormatICC.cpp`), BSD-3-Clause, Copyright Contributors to
-//! the OpenColorIO Project.
+//! the OpenColorIO Project, which reads them with the ICC's SampleICC (see NOTICE).
 
 use super::cube::text::lut1d;
 use crate::ops::{BitDepth, Gamma, GammaStyle, Matrix, Op};

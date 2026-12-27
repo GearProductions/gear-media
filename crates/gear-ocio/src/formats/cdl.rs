@@ -6,7 +6,7 @@
 //!
 //! Ported from OpenColorIO 2.5 (`FileFormatCC.cpp`, `FileFormatCCC.cpp`, `FileFormatCDL.cpp`,
 //! `cdl/CDLParser.cpp`, `xmlutils`), BSD-3-Clause, Copyright Contributors to the OpenColorIO
-//! Project.
+//! Project; `FileFormatCDL.cpp` is Copyright (c) 2014 Cinesite VFX Ltd, et al. (see NOTICE).
 
 use super::cube::text::*;
 use crate::ops::{Cdl, Op};
