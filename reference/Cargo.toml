@@ -13,8 +13,8 @@ bytemuck.workspace = true
 pollster.workspace = true
 rayon.workspace = true
 wgpu.workspace = true
-# OpenColorIO 2.5.2 in Rust, to the last bit (BSD-3-Clause). No app takes it: only this program does.
-opencolorio-rs = "=1.0.0"
+# OpenColorIO 2.6.0 in Rust, to the last bit (BSD-3-Clause). No app takes it: only this program does.
+opencolorio-rs = "=1.1.0"
 
 [lints]
 workspace = true

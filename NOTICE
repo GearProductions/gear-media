@@ -11,8 +11,11 @@ the Academy Software Foundation. These parts are ported or copied from OpenColor
 - crates/gear-ocio/src: the operations' maths, the fixed functions, the grading curves, the order
   its processor simplifies in, and the functions behind its built-in transforms, on the processor
   and in the shaders.
-- crates/gear-ocio/data/builtins.ctfs: its built-in transforms, exported.
+- crates/gear-ocio/data/builtins.ctfs: its built-in transforms.
 - crates/gear-ocio/configs: its built-in ACES configs, unchanged (their licence is beside them).
+
+The config reader, grading and fixed functions and the Apple Log 2 transform also draw on
+opencolorio-rs 1.1.0 (https://github.com/Pixel-Minions/OpenColorIO-rs), under the same licence.
 
 Copyright Contributors to the OpenColorIO Project.
 

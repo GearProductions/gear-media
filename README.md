@@ -11,7 +11,7 @@ Pixels for the Gear apps, in pure Rust. One place for the code that more than on
 
 ```toml
 [dependencies]
-gear-ocio = { git = "https://github.com/GearProductions/gear-media", tag = "v0.1.1" }
+gear-ocio = { git = "https://github.com/GearProductions/gear-media", tag = "v0.2.0" }
 ```
 
 ```rust
@@ -29,7 +29,7 @@ The shader reads a transform as data. A new view or config is a new buffer: noth
 
 ## Is it OpenColorIO?
 
-On the processor it gives the bits of OpenColorIO 2.5, but for a few transforms that differ by a few millionths. The
+On the processor it gives the bits of OpenColorIO 2.6, but for a few transforms that differ by a few millionths. The
 shader stays within about half a step of a 10-bit display, except on a colour that is grey but for rounding: its hue is
 noise, and a hue curve makes much of it. A program beside the crates checks both, against
 [opencolorio-rs](https://github.com/Pixel-Minions/OpenColorIO-rs), a port that gives the official library's bits:
@@ -43,7 +43,9 @@ cargo run --release -p reference -- check --gpu          # the shader too, on th
 On Direct3D 12, ship `dxcompiler.dll` with the app. With Windows' older compiler the shader takes half a minute to build
 and some views are off by several steps.
 
-Not done: OpenColorIO 2.6, writing configs and LUT files, exposure and contrast or primary grading in the shader.
+### Not done
+
+Writing configs and LUT files.
 
 ## Change it
 

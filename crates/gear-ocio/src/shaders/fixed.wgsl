@@ -1,7 +1,7 @@
 // OCIO fixed functions on the GPU: `ocio_fixed(style, p, v)` with the parameter block at OP[p..].
 // The block and the style ids come from `fixed::pack`; `fixed_impl.rs` has the f32 mirror of every
 // function here, statement for statement. Keep the two in step.
-// Ported from OpenColorIO 2.5 (ops/fixedfunction), BSD-3-Clause, Copyright Contributors to the
+// Ported from OpenColorIO 2.6 (ops/fixedfunction), BSD-3-Clause, Copyright Contributors to the
 // OpenColorIO Project.
 
 const FF_CAM_NL_OFFSET: f32 = 27.13;
@@ -716,6 +716,9 @@ fn ff_a2_jmh(p: u32, style: u32, v: vec3<f32>) -> vec3<f32> {
     let cos_h = cos(hr);
     let sin_h = sin(hr);
     if (style == 26u) {
+        // A fractional power of negative J gives NaN in the processor. WGSL leaves it undefined.
+        // (made from v.x: WGSL refuses a constant that is NaN)
+        if (v.x < 0.0) { return vec3<f32>(bitcast<f32>(bitcast<u32>(v.x) | 0x7fc00000u)); }
         return ff_a2_aab_to_rgb(p, vec3<f32>(ff_a2_j_to_a(p, v.x), v.y * cos_h, v.y * sin_h));
     }
     let reach_m = ff_a2_reach_m(p, h);
@@ -756,6 +759,8 @@ fn ocio_fixed(style: u32, p: u32, v: vec3<f32>) -> vec3<f32> {
         case 22u: { return ff_hsy_to_rgb(v, OP[p]); }
         case 23u, 24u: { return ff_a2_output(p, v, style == 24u); }
         case 25u, 26u, 27u, 28u, 29u, 30u: { return ff_a2_jmh(p, style, v); }
+        case 31u: { return ff_a2_jmh(p, 25u, v).zyx / vec3<f32>(360.0, 200.0, 100.0); }
+        case 32u: { return ff_a2_jmh(p, 26u, v.zyx * vec3<f32>(100.0, 200.0, 360.0)); }
         default: { return v; }
     }
 }

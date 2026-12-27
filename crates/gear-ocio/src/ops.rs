@@ -3,7 +3,7 @@
 //! ([`crate::program`]'s mirror) and on the GPU (the same packed program, `ocio.wgsl`).
 //!
 //! Parameters are kept in f64 as OCIO keeps them; evaluation is in f32, as OCIO's CPU renderers do.
-//! Semantics follow OpenColorIO 2.5 (BSD-3-Clause, Copyright Contributors to the OpenColorIO
+//! Semantics follow OpenColorIO 2.6 (BSD-3-Clause, Copyright Contributors to the OpenColorIO
 //! Project).
 
 use std::sync::Arc;
@@ -596,6 +596,44 @@ pub struct ExposureContrast {
     pub log_exposure_step: f64,
     pub log_mid_gray: f64,
     pub inverse: bool,
+}
+
+pub(crate) enum EcParams {
+    Line(f32, Option<f32>),
+    Power(f32, f32, f32),
+}
+
+/// `ExposureContrastOpCPU.cpp`, without its dynamic values.
+pub(crate) fn exposure_contrast(e: &ExposureContrast) -> EcParams {
+    const MIN: f64 = 0.001;
+    const VIDEO: f32 = 0.546_448_087_431_693_9;
+    let pivot = e.pivot.max(MIN) as f32;
+    let contrast = (e.contrast * e.gamma).max(MIN) as f32;
+    if e.style == EcStyle::Logarithmic {
+        let pivot = (((pivot as f64 / 0.18).log2()) * e.log_exposure_step + e.log_mid_gray).max(0.0) as f32;
+        // (the inverse keeps OpenColorIO's default step whatever the transform says, as it does)
+        let step = if e.inverse { 0.088 } else { e.log_exposure_step as f32 };
+        let exposure = e.exposure as f32 * step;
+        let (k, o) = if e.inverse {
+            let k = (1.0 / (e.contrast * e.gamma)).max(MIN) as f32;
+            (k, pivot - pivot * k - exposure)
+        } else {
+            (contrast, (exposure - pivot) * contrast + pivot)
+        };
+        return EcParams::Line(k, Some(o));
+    }
+    let mut exposure = 2f32.powf(e.exposure as f32);
+    let mut pivot = pivot;
+    if e.style == EcStyle::Video {
+        exposure = exposure.powf(VIDEO);
+        pivot = pivot.powf(VIDEO);
+    }
+    match (e.inverse, contrast == 1.0) {
+        (false, true) => EcParams::Line(exposure, None),
+        (true, true) => EcParams::Line(1.0 / exposure, None),
+        (false, false) => EcParams::Power(exposure / pivot, contrast, pivot),
+        (true, false) => EcParams::Power(1.0 / pivot, 1.0 / contrast, pivot * (1.0 / exposure)),
+    }
 }
 
 impl Op {

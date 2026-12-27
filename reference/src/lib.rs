@@ -108,7 +108,7 @@ impl Pair {
 /// A config with a colour space for each of OpenColorIO's built-in transforms, of the same name.
 pub fn builtins() -> String {
     let mut s = String::from(
-        "ocio_profile_version: 2.5\nroles: {default: lin, scene_linear: lin}\n\
+        "ocio_profile_version: 2.6\nroles: {default: lin, scene_linear: lin}\n\
          file_rules:\n  - !<Rule> {name: Default, colorspace: lin}\n\
          displays:\n  d:\n    - !<View> {name: v, colorspace: lin}\n\
          colorspaces:\n  - !<ColorSpace> {name: lin, encoding: scene-linear}\n",
@@ -180,9 +180,8 @@ pub struct Report {
     pub cpu: Worst,
     /// In 10-bit codes, only for views.
     pub shader: Worst,
-    /// Views compared on the shader's maths, and those with an op the shader does not have.
+    /// Views compared on the shader's maths.
     pub shaded: usize,
-    pub no_shader: usize,
     /// What only one of the two can make, and the error.
     pub refused: Vec<String>,
 }
@@ -276,8 +275,14 @@ pub fn check(pair: &Pair, every: usize) -> Report {
         a.iter().zip(b).for_each(|(a, b)| r.cpu.see(relative(*a, *b), || case.to_string()));
         if let Case::View(from, ..) = case {
             let px = if holds_light(&pair.ours, from) { &light } else { &code };
-            let Ok(shader) = Programs::single(&build::optimize(ops)) else {
-                return Report { no_shader: 1, ..r };
+            let shader = match Programs::single(&build::optimize(ops)) {
+                Ok(shader) => shader,
+                Err(e) => {
+                    return Report {
+                        refused: vec![format!("{case}: shader: {e:#}")],
+                        ..r
+                    };
+                }
             };
             // (an inverse 3D LUT differs between the two, and the shader has the default's)
             let (want, default) = match (pair.opencolorio(case, true, px), pair.opencolorio(case, false, px)) {
@@ -308,7 +313,6 @@ pub fn check(pair: &Pair, every: usize) -> Report {
         a.cases += b.cases;
         a.same += b.same;
         a.shaded += b.shaded;
-        a.no_shader += b.no_shader;
         a.cpu.see(b.cpu.by, || b.cpu.at);
         a.shader.see(b.shader.by, || b.shader.at);
         a.refused.extend(b.refused);

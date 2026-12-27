@@ -1,6 +1,6 @@
 // OCIO's GradingHueCurve on the GPU: `ocio_hue_curve(p, v)` with the block from `HueCurve::pack` at
 // OP[p..]. `hue.rs` has the f32 mirror, statement for statement. Keep the two in step.
-// Ported from OpenColorIO 2.5 (ops/gradinghuecurve), BSD-3-Clause, Copyright Contributors to the
+// Ported from OpenColorIO 2.6 (ops/gradinghuecurve), BSD-3-Clause, Copyright Contributors to the
 // OpenColorIO Project.
 
 // the curves: 0 hue-hue, 1 hue-sat, 2 hue-lum, 3 lum-sat, 4 sat-sat, 5 lum-lum, 6 sat-lum, 7 hue-fx
@@ -66,8 +66,8 @@ fn hc_hue_before(p: u32, k: u32, hue_in: f32) -> f32 {
     return kn + rc_root(OP[co + i], OP[co + sets + i] + own, OP[co + sets * 2u + i] + own * kn - hue);
 }
 
-fn hc_forward(p: u32, v: vec3<f32>) -> vec3<f32> {
-    let lin = OP[p] != 0.0;
+fn hc_forward(p: u32, mode: f32, v: vec3<f32>) -> vec3<f32> {
+    let lin = mode == 0.0;
     var y = v.z;
     if (lin) {
         y = hc_lin_to_log(y);
@@ -81,16 +81,19 @@ fn hc_forward(p: u32, v: vec3<f32>) -> vec3<f32> {
     // (less of the hue's gain on greys, which have no hue)
     hue_lum = 1.0 - (1.0 - hue_lum) * hc_min(s, 1.0);
     if (lin) {
-        y = hc_log_to_lin(y) * hue_lum * sat_lum;
-    } else {
+        y = hc_log_to_lin(y);
+    }
+    if (mode == 1.0) {
         y = y + (hue_lum + sat_lum - 2.0) * 0.1;
+    } else {
+        y = y * hue_lum * sat_lum;
     }
     h = h - floor(h);
     return vec3<f32>(h + rc_eval(p, 7u, h, 0.0), s, y);
 }
 
-fn hc_reverse(p: u32, v: vec3<f32>) -> vec3<f32> {
-    let lin = OP[p] != 0.0;
+fn hc_reverse(p: u32, mode: f32, v: vec3<f32>) -> vec3<f32> {
+    let lin = mode == 0.0;
     var h = hc_hue_before(p, 0u, hc_hue_before(p, 7u, v.x));
     h = h - floor(h);
     let hue_sat = hc_gain(p, 1u, h);
@@ -99,10 +102,13 @@ fn hc_reverse(p: u32, v: vec3<f32>) -> vec3<f32> {
     let sat_lum = hc_gain(p, 6u, s);
     hue_lum = 1.0 - (1.0 - hue_lum) * hc_min(s, 1.0);
     var y = v.z;
-    if (lin) {
-        y = hc_lin_to_log(y / hc_max(0.01, hue_lum * sat_lum));
-    } else {
+    if (mode == 1.0) {
         y = y - (hue_lum + sat_lum - 2.0) * 0.1;
+    } else {
+        y = y / hc_max(0.01, hue_lum * sat_lum);
+    }
+    if (lin) {
+        y = hc_lin_to_log(y);
     }
     y = rc_eval_rev(p, 5u, y);
     s = s / hc_max(0.01, hc_gain(p, 3u, y) * hue_sat);
@@ -116,15 +122,16 @@ fn hc_reverse(p: u32, v: vec3<f32>) -> vec3<f32> {
 fn ocio_hue_curve(p: u32, v: vec3<f32>) -> vec3<f32> {
     let mode = OP[p];
     var o = v;
-    if (mode != 3.0) {
+    let bypass = OP[p + 1u] != 0.0;
+    if (!bypass) {
         o = ff_rgb_to_hsy(o, mode);
     }
     if (OP[p + 2u] != 0.0) {
-        o = hc_reverse(p + 1u, o);
+        o = hc_reverse(p + 1u, mode, o);
     } else {
-        o = hc_forward(p + 1u, o);
+        o = hc_forward(p + 1u, mode, o);
     }
-    if (mode != 3.0) {
+    if (!bypass) {
         o = ff_hsy_to_rgb(o, mode);
     }
     return o;

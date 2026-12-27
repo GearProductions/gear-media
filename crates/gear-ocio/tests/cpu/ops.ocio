@@ -1,8 +1,18 @@
-ocio_profile_version: 2.5
+ocio_profile_version: 2.6
 search_path: luts
 roles: {scene_linear: lin, default: lin}
 file_rules: [!<Rule> {name: Default, colorspace: default}]
-displays: {d: [!<View> {name: v, colorspace: lin}]}
+use_display_aliases: true
+shared_views:
+  - !<View> {name: graded, aliases: [proof], view_transform: grade, display_colorspace: <USE_DISPLAY_NAME>}
+displays: {d: [!<View> {name: v, aliases: [preview], colorspace: lin}, !<Views> [graded]]}
+view_transforms:
+  - !<ViewTransform>
+    name: grade
+    from_scene_reference: !<GroupTransform>
+      children:
+        - !<ExposureContrastTransform> {style: linear, exposure: -0.5}
+        - !<GradingPrimaryTransform> {style: video, saturation: 0.9, clamp: {black: 0.02, white: 0.96}}
 active_displays: []
 active_views: []
 environment: {}
@@ -788,3 +798,44 @@ colorspaces:
   - !<ColorSpace>
     name: "file_nan_ind.clf"
     to_scene_reference: !<FileTransform> {src: nan_ind.clf}
+  - !<ColorSpace>
+    name: "bi_APPLE_LOG-APPLEWG_to_ACES2065-1"
+    to_scene_reference: !<BuiltinTransform> {style: APPLE_LOG-APPLEWG_to_ACES2065-1}
+  - !<ColorSpace>
+    name: "hc_vid_gain"
+    to_scene_reference: !<GradingHueCurveTransform> {style: video, hsy_transform: none, hue_lum: {control_points: [0, 0.6, 0.5, 1.4]}, sat_lum: {control_points: [0, 1.1, 0.5, 0, 1, 0.9]}}
+  - !<ColorSpace>
+    name: "ec_linear_inv"
+    to_scene_reference: !<ExposureContrastTransform> {style: linear, direction: inverse, exposure: -0.5, contrast: 0.8, gamma: 1.1, pivot: 0.32}
+  - !<ColorSpace>
+    name: "ec_log_inv"
+    to_scene_reference: !<ExposureContrastTransform> {style: log, direction: inverse, exposure: 1.2, contrast: 1.4, gamma: 0.9, pivot: 0.25, log_exposure_step: 0.12, log_midway_gray: 0.38}
+  - !<ColorSpace>
+    name: "ec_video_inv"
+    to_scene_reference: !<ExposureContrastTransform> {style: video, direction: inverse, exposure: 0.4, contrast: 1.2, gamma: 1.3, pivot: 0.31}
+  - !<ColorSpace>
+    name: "gp_linear_inv"
+    to_scene_reference: !<GradingPrimaryTransform> {style: linear, direction: inverse, offset: {rgb: [-0.01, 0.02, 0.05], master: 0.02}, exposure: {rgb: [0.2, 0, -0.1], master: 0.3}, contrast: {rgb: [0.95, 1.1, 1], master: 1.2}, pivot: {contrast: -0.4}, saturation: 0.7, clamp: {black: -0.05, white: 0.9}}
+  - !<ColorSpace>
+    name: "gp_log_inv"
+    to_scene_reference: !<GradingPrimaryTransform> {style: log, direction: inverse, brightness: {rgb: [1, -2, 3], master: 2}, contrast: {rgb: [0, 1.2, 0.8], master: 1.1}, gamma: {rgb: [1, 0.8, 1.2], master: 0.9}, pivot: {contrast: 0.15, black: 0.04, white: 0.94}, saturation: 0, clamp: {black: 0.02, white: 0.8}}
+  - !<ColorSpace>
+    name: "gp_video_inv"
+    to_scene_reference: !<GradingPrimaryTransform> {style: video, direction: inverse, lift: {rgb: [0.05, 0, -0.02], master: 0.01}, gain: {rgb: [1, 0.9, 1.1], master: 1.2}, gamma: {rgb: [1.2, 0.9, 1], master: 1.05}, offset: {rgb: [0, 0.05, 0], master: 0.02}, pivot: {black: 0.1, white: 0.95}, saturation: 1.3, clamp: {black: 0, white: 0.85}}
+  - !<ColorSpace>
+    name: "view_alias"
+    to_scene_reference: !<DisplayViewTransform> {src: exp_clamp, display: d, view: preview}
+  - !<ColorSpace>
+    name: "rgb_to_hmj"
+    to_scene_reference: !<FixedFunctionTransform> {style: ACES2_RGB_TO_HMJ, params: [0.64, 0.33, 0.3, 0.6, 0.15, 0.06, 0.3127, 0.329]}
+  - !<ColorSpace>
+    name: "file_hmj.ctf"
+    to_scene_reference: !<FileTransform> {src: hmj.ctf}
+  - !<ColorSpace>
+    name: "file_smpte.clf"
+    to_scene_reference: !<FileTransform> {src: smpte.clf}
+  - !<ColorSpace>
+    name: "display_alias"
+    to_scene_reference: !<DisplayViewTransform> {src: lin, display: monitor, view: proof}
+display_colorspaces:
+  - !<ColorSpace> {name: d, aliases: [monitor]}

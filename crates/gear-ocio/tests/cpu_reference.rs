@@ -72,7 +72,7 @@ fn grading_in_the_viewer() {
     let ramp = |i: usize| i as f32 * 0.00037 - 0.3;
     for (from, to, name) in transforms(&cfg) {
         // (a NaN control is not promised there)
-        if !["gt_", "gc_", "hc_"].iter().any(|k| name.starts_with(k)) || name.contains("nan") {
+        if !["gt_", "gc_", "hc_", "gp_", "ec_", "ec1_", "ec0_"].iter().any(|k| name.starts_with(k)) || name.contains("nan") {
             continue;
         }
         let mut ops = Vec::new();

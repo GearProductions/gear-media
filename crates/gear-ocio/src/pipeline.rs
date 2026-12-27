@@ -56,12 +56,7 @@ pub fn display_view_ops(cfg: &Config, src: &str, display: &str, view: &str) -> R
 pub fn view_is_data(cfg: &Config, display: &str, view: &str) -> bool {
     let Some(d) = cfg.display(display) else { return false };
     let Some(v) = cfg.view(d, view) else { return false };
-    let n = if v.colorspace == "<USE_DISPLAY_NAME>" {
-        d.name.clone()
-    } else {
-        v.colorspace.clone()
-    };
-    cfg.colorspace(&n).is_some_and(|c| c.is_data)
+    cfg.colorspace(v.colorspace_name(d)).is_some_and(|c| c.is_data)
 }
 
 /// Clip colour space → look → display / view in one optimised list (what the viewer runs when

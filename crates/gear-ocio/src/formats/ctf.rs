@@ -2,7 +2,7 @@
 //! `ProcessList` of ops. Values are normalised as OCIO normalises them (a op's values are relative
 //! to its in / out bit depths; processing is in floats on [0, 1]).
 //!
-//! Follows OpenColorIO 2.5's CTF reader (`fileformats/ctf`), BSD-3-Clause, Copyright Contributors
+//! Follows OpenColorIO 2.6's CTF reader (`fileformats/ctf`), BSD-3-Clause, Copyright Contributors
 //! to the OpenColorIO Project.
 
 use crate::curve::{BSpline, GradingStyle, RgbCurve};
@@ -41,28 +41,42 @@ impl Reader<'_> {
     pub fn read(&self, text: &str) -> Result<Vec<Op>> {
         let doc = roxmltree::Document::parse(text).context("XML")?;
         let root = doc.root_element();
-        if !root.has_tag_name("ProcessList") {
+        if root.tag_name().name() != "ProcessList" {
             bail!("not a CLF / CTF: root element <{}>", root.tag_name().name());
+        }
+        let smpte = root
+            .default_namespace()
+            .is_some_and(|ns| ns.eq_ignore_ascii_case("http://www.smpte-ra.org/ns/2136-1/2024"));
+        let clf = smpte || attr_ci(root, "compCLFversion").is_some();
+        if clf && attr_ci(root, "version").is_some() {
+            bail!("a CLF cannot also have a CTF version");
+        }
+        if self.clf && !clf {
+            bail!("the ProcessList has no compCLFversion or SMPTE namespace");
         }
         // (OpenColorIO takes a CTF without a version for 1.2)
         let mut version = [1, 2];
-        for (name, latest) in [("compCLFversion", [3, 0]), ("version", [2, 5])] {
+        for (name, latest) in [("compCLFversion", [3, 0]), ("version", [2, 6])] {
             let Some(v) = attr_ci(root, name) else { continue };
-            let mut n = v.trim().split('.').map(|n| n.parse().unwrap_or(0));
-            version = [n.next().unwrap_or(0), n.next().unwrap_or(0)];
-            if version > latest {
+            if clf && v.eq_ignore_ascii_case("ST2136-1:2024") {
+                continue;
+            }
+            let mut n = v.trim().split('.').map(str::parse::<u32>);
+            version = [n.next().unwrap()?, n.next().transpose()?.unwrap_or(0)];
+            let revision = n.next().transpose()?.unwrap_or(0);
+            if n.next().is_some() || (version, revision) > (latest, 0) {
                 bail!("{name} {v} is not supported");
             }
         }
-        if attr_ci(root, "id").is_none_or(str::is_empty) {
+        if !smpte && attr_ci(root, "id").is_none_or(str::is_empty) {
             bail!("the ProcessList has no id");
         }
-        match (attr_ci(root, "compCLFversion"), attr_ci(root, "version")) {
-            (Some(_), Some(_)) => bail!("compCLFversion and version cannot both be given"),
-            (None, _) if self.clf => bail!("the ProcessList has no compCLFversion"),
-            _ => {}
-        }
-        let about = |n: &Node| matches!(n.tag_name().name(), "Info" | "Description" | "InputDescriptor" | "OutputDescriptor");
+        let about = |n: &Node| {
+            matches!(
+                n.tag_name().name(),
+                "Id" | "Info" | "Description" | "InputDescriptor" | "OutputDescriptor"
+            )
+        };
         let nodes: Vec<Node> = root.children().filter(|n| n.is_element() && !about(n)).collect();
         if nodes.is_empty() {
             bail!("no operation in the file");
@@ -79,7 +93,7 @@ impl Reader<'_> {
                 _ => None,
             };
             if let Some(since) = since
-                && (attr_ci(root, "compCLFversion").is_some() || version < since)
+                && (clf || version < since)
             {
                 bail!("<{name}> is not supported in this version of the format");
             }
@@ -685,6 +699,20 @@ fn read_tone(n: Node) -> Result<Tone> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn smpte_clf() {
+        let read = |attrs: &str| {
+            let xml = format!(
+                r#"<ProcessList {attrs}><Matrix inBitDepth="32f" outBitDepth="32f"><Array dim="3 3">1 0 0 0 1 0 0 0 1</Array></Matrix></ProcessList>"#
+            );
+            super::read(&xml, true, Interp::Linear, &super::super::no_reference)
+        };
+        let ns = r#"xmlns="http://www.smpte-ra.org/ns/2136-1/2024""#;
+        read(ns).unwrap();
+        read(r#"compCLFversion="ST2136-1:2024" id="x""#).unwrap();
+        assert!(read(&format!(r#"{ns} version="2.6""#)).is_err());
+    }
 
     #[test]
     fn matrix_and_lut() {

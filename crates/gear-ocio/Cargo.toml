@@ -12,6 +12,7 @@ gear-aces.workspace = true
 anyhow.workspace = true
 half.workspace = true
 saphyr = "0.3"
+saphyr-parser = "0.3"
 roxmltree = "0.21"
 regex = "1"
 # config archives (.ocioz)
