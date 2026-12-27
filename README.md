@@ -38,9 +38,10 @@ These crates only change what runs them.
   [wgpu](https://wgpu.rs) uses this one as it is, and changing the view compiles nothing.
 - **ACES 2.0 by itself.** An app that needs only the output transform takes `gear-aces`.
 
-The price: a new OpenColorIO version has to be followed by hand. If you do not need the shader,
-[opencolorio-rs](https://github.com/Pixel-Minions/OpenColorIO-rs) is a complete port in Rust, and the C++ library has bindings for
-other languages. To write configs, use one of those.
+The price: a new OpenColorIO version has to be followed by hand. Two independent ports in Rust cover more of the library, writing
+configs among it. [ocio](https://github.com/doubleailes/ocio-rs) also writes a WGSL shader for each transform.
+[opencolorio-rs](https://github.com/Pixel-Minions/OpenColorIO-rs) gives the official library's bits, and is what these crates are
+checked against. For other languages, the C++ library has bindings.
 
 ## Is it OpenColorIO?
 
