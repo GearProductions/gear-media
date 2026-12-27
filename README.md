@@ -46,7 +46,9 @@ other languages. To write configs, use one of those.
 
 On the processor it gives the bits of OpenColorIO 2.6, but for a few transforms that differ by a few millionths. The
 shader stays within about half a step of a 10-bit display, except on a colour that is grey but for rounding: its hue is
-noise, and a hue curve makes much of it. A program beside the crates checks both, against
+noise, and a hue curve makes much of it. On a real card (GeForce RTX 5090, Vulkan and Direct3D 12) one more colour is off, which
+`check --gpu` reports: a green far outside the display's gamut, in the ACES 2.0 HDR 1000 nits view, has 2.2 steps too much of an
+almost black red. A program beside the crates checks both, against
 [opencolorio-rs](https://github.com/Pixel-Minions/OpenColorIO-rs), a port that gives the official library's bits:
 
 ```sh
